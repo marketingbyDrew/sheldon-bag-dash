@@ -120,7 +120,7 @@ const LANE=2.2, SKY=0x8f8fb8, START_SPEED=14, MAX_SPEED=34;
 let best=0; try{best=+localStorage.getItem('sheldon-dash-best')||0}catch(e){}
 if(best) $('bestStart').textContent='Your best: '+best;
 // shared leaderboard (Firebase Realtime Database over REST; one best score per device)
-const DB_URL=''; // paste the Firebase Realtime Database URL here
+const DB_URL='https://sheldon-bag-dash-default-rtdb.firebaseio.com'; // paste the Firebase Realtime Database URL here
 const LB=DB_URL?DB_URL.replace(/\/$/,'')+'/sheldonDash/scores':null;
 const rid=()=>Math.random().toString(36).slice(2,12);
 let myId=rid(),myName='',pending=null;try{myId=localStorage.getItem('sheldon-dash-id')||myId;localStorage.setItem('sheldon-dash-id',myId);myName=localStorage.getItem('sheldon-dash-name')||''}catch(e){}
