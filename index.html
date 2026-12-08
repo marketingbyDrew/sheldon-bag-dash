@@ -462,7 +462,7 @@ function act(a){
   if(a==='l'&&st.lane>-1){st.lane--;beep(500,.06,'triangle',.04)}
   if(a==='r'&&st.lane<1){st.lane++;beep(500,.06,'triangle',.04)}
   const inShell=st.held||st.lock;
-  if(a==='u'&&st.y<=0.001){st.vy=9.5;if(!inShell)st.slide=0;beep(330,.15,'triangle',.05)}
+  if(a==='u'&&st.y<=0.001){st.vy=9.5;beep(330,.15,'triangle',.05)}
   if(a==='d'){st.slide=Math.max(st.slide,.45);if(st.y>0)st.vy=-22}
 }
 addEventListener('keydown',e=>{
@@ -476,8 +476,8 @@ addEventListener('keydown',e=>{
 let sx=0,sy=0,sw=false;
 let tapT=0;renderer.domElement.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;sw=true;tapT=performance.now()});
 renderer.domElement.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))>28){const d=Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):(dy<0?'u':'d');if(d==='d'&&st.mode==='play')st.lock=true;act(d);sw=false}});
-addEventListener('pointerup',()=>{if(sw&&st.lock&&st.mode==='play'&&performance.now()-tapT<300){st.lock=false;st.slide=0}sw=false});
-addEventListener('keyup',e=>{if(['ArrowDown','s','S'].includes(e.key))st.held=false});
+addEventListener('pointerup',()=>{if(sw&&st.lock&&st.mode==='play'&&performance.now()-tapT<300){st.lock=false;st.slide=.3}sw=false});
+addEventListener('keyup',e=>{if(['ArrowDown','s','S'].includes(e.key)&&st.held){st.held=false;if(!st.lock)st.slide=.3}});
 addEventListener('blur',()=>{st.held=false});
 
 // intro: a mail truck drives down Main Street leaking MARC bags, title slams in, camera lands behind Sheldon
