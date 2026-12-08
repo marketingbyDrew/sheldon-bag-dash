@@ -6,7 +6,7 @@
 <title>Sheldon's Bag Dash</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="claude:search" content="A 3D endless runner game starring Sheldon the turtle. Swipe or use arrow keys to switch lanes, jump hurdles, tuck under banners and dodge snowmen while grabbing green tote bags. Plays like Subway Surfers or Temple Run down a snowy small-town main street at dusk, lined with brick storefronts, string lights, Santa, reindeer, elves and gingerbread people.">
+<meta name="claude:search" content="A 3D endless runner game starring Sheldon the turtle. Swipe or use arrow keys to switch lanes, jump hurdles, tuck under banners and dodge snowmen while grabbing green tote bags. Opens with a short animated intro of a mail truck dropping bags on the street. Plays like Subway Surfers or Temple Run down a snowy small-town main street at dusk, lined with brick storefronts, string lights, Santa, reindeer, elves and gingerbread people.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -80,7 +80,29 @@ body:not(.started) .bib,body:not(.started) .bags{display:none}
 .bar{height:10px;border:2px solid var(--ink);border-radius:6px;overflow:hidden;margin:-4px 0 14px}
 .bar i{display:block;height:100%;width:0;background:var(--gd);transition:width .2s}
 </style>
-<div class="veil" id="startVeil">
+<style>
+#fade{position:fixed;inset:0;background:#0d1226;z-index:5;pointer-events:none;transition:opacity .8s}#fade.out{opacity:0}
+#splash{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0d1226;color:#fff}
+#splash[hidden]{display:none}#splash img{width:120px;height:120px;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+#splash small{opacity:.7;font-weight:700}
+#kt{position:fixed;left:0;right:0;top:16%;z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 16px;text-align:center;transition:opacity .5s}
+#kt.gone{opacity:0}
+.ktl span{display:inline-block;opacity:0;animation:pop .45s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes pop{from{opacity:0;transform:translateY(40%) scale(.5)}to{opacity:1;transform:none}}
+.ktl.chip{font:700 15px Archivo,sans-serif;background:#141414;color:#fff;border-radius:20px;padding:6px 14px}
+.ktl.big,.ktl.t1,.ktl.t2{font-family:"Archivo Black",sans-serif;color:#fff;-webkit-text-stroke:7px #141414;paint-order:stroke fill;text-shadow:4px 4px 0 #141414;line-height:1.05;text-wrap:balance}
+.ktl.big{font-size:clamp(26px,5vw,52px)}
+.ktl.t1{font-size:clamp(34px,6vw,64px);color:var(--g)}
+.ktl.t2{font-size:clamp(58px,13vw,150px)}
+#skipBtn{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:6;font:16px "Archivo Black",sans-serif;background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+#skipBtn[hidden]{display:none}
+</style>
+<div id="fade"></div>
+<div id="kt" aria-live="polite"></div>
+<button id="skipBtn" hidden>Skip intro</button>
+<div id="splash"><img src="favicon.png" alt=""><button class="btn" id="playBtn" style="width:auto;padding:16px 34px">Tap to play</button><small>Sound on</small></div>
+<div class="veil" id="startVeil" hidden>
   <div class="card">
     <img src="podium.png" alt="Sheldon on the winner's podium holding a medal and a tote bag">
     <h1>Sheldon's Bag Dash</h1>
@@ -405,8 +427,8 @@ $('muteBtn').classList.toggle('off',!musicOn);$('muteBtn').onclick=()=>setMusic(
 function beep(f,d,type='square',v=.06){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f*1.5,ac.currentTime+d);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
 
 // game flow
-function reset(){for(const m of movers)scene.remove(m.obj);movers=[];Object.assign(st,{lane:0,px:0,y:0,vy:0,slide:0,speed:START_SPEED,dist:0,bags:0,t:0,nextRow:30});$('bags').textContent='0';$('score').textContent='0';player.rotation.set(0,0,0);player.scale.set(1,1,1);setTuck(false)}
-function start(){if(st.mode!=='ready'&&st.mode!=='over')return;try{ac=ac||new AudioContext();ac.resume();startMusic()}catch(e){}reset();for(let z=-40;z>-115;z-=16)spawnRow(z);st.mode='play';st.hintT=4;$('startVeil').hidden=true;$('overVeil').hidden=true;document.body.classList.add('play','started');$('hint').style.opacity=1}
+function reset(){for(const m of movers)if(!m.keep)scene.remove(m.obj);movers=movers.filter(m=>m.keep);movers.forEach(m=>m.keep=false);Object.assign(st,{lane:0,px:0,y:0,vy:0,slide:0,speed:START_SPEED,dist:0,bags:0,t:0,nextRow:30});$('bags').textContent='0';$('score').textContent='0';player.rotation.set(0,0,0);player.scale.set(1,1,1);setTuck(false)}
+function start(){if(st.mode!=='ready'&&st.mode!=='over')return;try{ac=ac||new AudioContext();ac.resume();startMusic()}catch(e){}const fresh=movers.some(m=>m.keep);reset();for(let z=fresh?-62:-40;z>-115;z-=16)spawnRow(z);st.mode='play';st.hintT=4;$('startVeil').hidden=true;$('overVeil').hidden=true;document.body.classList.add('play','started');$('hint').style.opacity=1}
 function score(){return Math.floor(st.dist)+st.bags*25}
 function crash(type){
   st.mode='over';document.body.classList.remove('play');beep(140,.35,'sawtooth',.08);
@@ -436,6 +458,7 @@ function act(a){
 }
 addEventListener('keydown',e=>{
   const k=e.key;
+  if(intro.on&&(k===' '||k==='Enter'||k==='Escape')){e.preventDefault();endIntro();return}
   if((k===' '||k==='Enter')&&(st.mode==='ready'||st.mode==='over')&&!['BUTTON','INPUT'].includes(document.activeElement?.tagName)){e.preventDefault();start();return}
   if(k==='Escape'||k==='p'||k==='P'){st.mode==='paused'?pause(false):pause(true);return}
   const m={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',ArrowUp:'u',w:'u',W:'u',' ':'u',ArrowDown:'d',s:'d',S:'d'}[k];
@@ -445,6 +468,74 @@ let sx=0,sy=0,sw=false;
 renderer.domElement.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;sw=true});
 renderer.domElement.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))>28){act(Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):(dy<0?'u':'d'));sw=false}});
 addEventListener('pointerup',()=>sw=false);
+
+// intro: a mail truck drives down Main Street leaking MARC bags, title slams in, camera lands behind Sheldon
+const intro=window.__intro={on:false,t:0,bags:[],truck:null,doors:[],wheels:[],lines:new Set(),done:false};
+function truckModel(){
+  const g=new THREE.Group(),blue=M(0x2f5fae,{roughness:.6}),white=M(0xf2f2f0,{roughness:.6}),dark=M(0x1c1d20),glass=M(0x3a4a5e,{roughness:.2,metalness:.3});
+  const side=canvasTex(512,256,(x,w,h)=>{x.fillStyle='#2f5fae';x.fillRect(0,0,w,h);x.fillStyle='#f2f2f0';x.beginPath();x.moveTo(0,h*.58);x.quadraticCurveTo(w*.45,h*.42,w,h*.62);x.lineTo(w,h);x.lineTo(0,h);x.fill();
+    x.strokeStyle='#d8262c';x.lineWidth=h*.1;x.beginPath();x.moveTo(0,h*.53);x.quadraticCurveTo(w*.45,h*.37,w,h*.57);x.stroke();
+    x.fillStyle='#1c2b47';x.fillRect(w*.42,h*.1,w*.26,h*.3);x.fillStyle='#c79a63';for(let i=0;i<9;i++)x.fillRect(w*.43+(i%3)*w*.08,h*.13+Math.floor(i/3)*h*.09,w*.075,h*.08)});
+  const sideM=new THREE.MeshStandardMaterial({map:side,roughness:.6});
+  const body=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.3,4.4),[sideM,sideM,blue,blue,white,blue]);body.position.set(0,1.65,.4);g.add(body);
+  const cab=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.0,1.3),[sideM,sideM,blue,blue,blue,blue]);cab.position.set(0,1.5,-2.45);g.add(cab);
+  g.add(part(BOX,blue,2.1,.8,.8,0,.95,-3.45),part(BOX,glass,1.9,.8,.05,0,2.0,-3.12),part(BOX,dark,2.3,.25,.3,0,.55,-3.9),part(BOX,dark,2.3,.2,.2,0,.5,2.65));
+  g.add(part(BOX,snowMat,2.3,.3,5.9,0,2.92,-.3),part(BOX,snowMat,2.0,.18,.75,0,1.42,-3.45));
+  for(const sx of [-.75,.75]){g.add(part(SPH,new THREE.MeshBasicMaterial({color:0xfff3c4}),.14,.14,.06,sx,1.0,-3.86),part(BOX,new THREE.MeshBasicMaterial({color:0xff3030}),.22,.3,.04,sx*1.2,1.2,2.63))}
+  for(let i=0;i<4;i++)g.add(part(BOX,new THREE.MeshBasicMaterial({color:0xffa020}),.14,.08,.08,-.45+i*.3,2.62,-3.12));
+  for(const [wx,wz] of [[-1.05,-2.6],[1.05,-2.6],[-1.05,1.5],[1.05,1.5]]){const w=new THREE.Group();w.add(part(CYL,dark,.48,.34,.48,0,0,0,0,Math.PI/2),part(CYL,M(0x8a8f96,{metalness:.4}),.25,.36,.25,0,0,0,0,Math.PI/2));w.position.set(wx,.48,wz);g.add(w);intro.wheels.push(w)}
+  for(const s of [-1,1]){const p=new THREE.Group();p.position.set(s*1.08,1.65,2.62);const d=part(BOX,white,1.06,2.1,.06,-s*.53,0,0);p.add(d);g.add(p);intro.doors.push({p,s})}
+  return g;
+}
+const KT=$('kt');
+function ktLine(id,text,cls,at){intro.lines.add(id);const el=document.createElement('div');el.className='ktl '+cls;el.id='kt-'+id;
+  [...text].forEach((ch,i)=>{const sp=document.createElement('span');sp.textContent=ch===' '?' ':ch;sp.style.animationDelay=(at+i*.03)+'s';el.append(sp)});KT.append(el)}
+function ktClear(){KT.textContent=''}
+const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+function startIntro(){
+  intro.on=true;intro.t=0;player.visible=false;blob.visible=false;ktClear();
+  intro.truck=truckModel();intro.truck.position.set(0,0,34);scene.add(intro.truck);
+  const lanes=[0,-1,1,0,1,-1,0,-1,1,0,1,-1,0];
+  intro.bags=lanes.map((l,i)=>({lane:l,landZ:-4-i*4.1,dropT:3.6+i*.3,obj:null,done:false}));
+  $('fade').classList.add('out');$('skipBtn').hidden=false;
+}
+function truckZ(t){return t<1.2?34:34-14*(t-1.2)}
+function introUpdate(dt){
+  intro.t+=dt;const t=intro.t,tr=intro.truck,tz=truckZ(t);tr.position.z=tz;
+  intro.wheels.forEach(w=>w.rotation.x-=(t>1.2?14:0)*dt/.48);
+  intro.doors.forEach(({p,s})=>p.rotation.y=s*Math.min(1.6,Math.max(0,(t-2.8)*3)));
+  for(const b of intro.bags){
+    if(t<b.dropT||b.done)continue;
+    if(!b.obj){b.obj=bag();scene.add(b.obj);b.sx=0;b.sz=truckZ(b.dropT)+2.8;beep(520+Math.random()*200,.07,'triangle',.025)}
+    const k=Math.min(1,(t-b.dropT)/.7),x=b.sx+(b.lane*LANE-b.sx)*k,z=b.sz+(b.landZ-b.sz)*k,y=1.6+3.2*k-4.4*k*k;
+    b.obj.position.set(x,Math.max(.45,y),z);b.obj.rotation.set(k*6,k*4,k*3);
+    if(k>=1){b.obj.rotation.set(0,0,0);b.obj.position.y=.45;b.done=true}
+  }
+  if(t>.3&&!intro.lines.has('a1'))ktLine('a1','Newmarket, Ontario','chip',0);
+  if(t>1.0&&!intro.lines.has('a2'))ktLine('a2','Christmas Eve on Main Street','big',0);
+  if(t>2.6&&!intro.lines.has('b')){ktClear();ktLine('b','Uh oh. The mail truck sprang a leak.','big',0)}
+  if(t>4.9&&!intro.lines.has('b2'))ktLine('b2','MARC bags everywhere.','big',0);
+  if(t>7.2&&!intro.lines.has('c')){ktClear();ktLine('c',"Sheldon's",'t1',0);ktLine('c2','Bag Dash','t2',.25);setTimeout(()=>beep(90,.5,'sawtooth',.07),350)}
+  if(t>9.6&&!intro.lines.has('d')){intro.lines.add('d');KT.classList.add('gone')}
+  let p,l;
+  if(t<2.6){const k=t/2.6;p=new THREE.Vector3(-1.2,6.2,18-3*k);l=new THREE.Vector3(0,2.2,-25)}
+  else if(t<7.2){const cz=Math.max(truckZ(t),-46);p=new THREE.Vector3(1.8,2.6,cz+8.5);l=new THREE.Vector3(0,1.4,cz-4)}
+  else if(t<9.4){p=new THREE.Vector3(1.2,3.4,-36.5);l=new THREE.Vector3(0,1.6,-70)}
+  else{const k=ease(Math.min(1,(t-9.4)/1.4));p=new THREE.Vector3(1.2,3.4,-36.5).lerp(new THREE.Vector3(0,innerWidth<innerHeight?3.9:3.4,innerWidth<innerHeight?8:7),k);l=new THREE.Vector3(0,1.6,-70).lerp(new THREE.Vector3(0,1,-11),k)}
+  const cut=t<.05||Math.abs(t-2.6)<dt||Math.abs(t-7.2)<dt;
+  camera.position.lerp(p,cut?1:1-Math.exp(-6*dt));intro.look=(intro.look||l.clone()).lerp(l,cut?1:1-Math.exp(-6*dt));camera.lookAt(intro.look);
+  if(t>10.75&&model){player.visible=true;blob.visible=true;const k=Math.min(1,(t-10.75)/.45);player.position.set(0,Math.max(0,4*(1-k*k)),0);if(k>=1&&!intro.landed){intro.landed=true;beep(300,.12,'triangle',.06)}}
+  if(t>11.6&&(model||t>20))endIntro();
+}
+function endIntro(){
+  if(intro.done)return;intro.done=true;intro.on=false;
+  for(const b of intro.bags){if(!b.obj){b.obj=bag();scene.add(b.obj)}b.obj.rotation.set(0,0,0);movers.push({obj:b.obj,type:'bag',lane:b.lane,z:b.landZ,y:.9,dead:false,keep:true});b.obj.position.set(b.lane*LANE,.9,b.landZ)}
+  if(intro.truck){scene.remove(intro.truck);intro.truck=null}
+  ktClear();KT.classList.remove('gone');$('skipBtn').hidden=true;player.visible=true;blob.visible=true;player.position.set(0,0,0);
+  $('startVeil').hidden=false;if(!$('startBtn').disabled)$('startBtn').focus();
+}
+$('skipBtn').onclick=endIntro;
+$('playBtn').onclick=()=>{$('splash').hidden=true;try{ac=ac||new AudioContext();ac.resume();startMusic()}catch(e){}if(reduced){$('fade').classList.add('out');endIntro()}else startIntro()};
 
 // loop
 let now=0;const clock=new THREE.Clock(), camT=new THREE.Vector3();
@@ -481,15 +572,16 @@ function frame(){
     if(st.hintT>0){st.hintT-=dt;if(st.hintT<=0)$('hint').style.opacity=0}
   }
   if(st.mode==='over'){player.rotation.x=Math.min(1.3,player.rotation.x+dt*5);}
-  player.position.set(st.px,st.y,0);
+  if(!intro.on)player.position.set(st.px,st.y,0);
   blob.position.x=st.px; blob.scale.setScalar(1-Math.min(.5,st.y*.25));
   now+=dt;for(const c of cheer){if(!c.k)continue;c.g.position.y=Math.abs(Math.sin(now*4*c.k+c.ph))*.12;if(c.arm)c.arm.rotation.z=-.45+Math.sin(now*7+c.ph)*.4}
   if(mixer&&!tucked&&(playing||st.mode==='ready'))mixer.update(dt*(playing?Math.min(1.8,st.speed/START_SPEED):.6));
   if(!reduced||playing){const a=snowGeo.attributes.position.array;for(let i=0;i<SN;i++){a[i*3+1]-=dt*1.4;a[i*3+2]+=playing?st.speed*dt*.6:0;if(a[i*3+1]<0)a[i*3+1]+=14;if(a[i*3+2]>10)a[i*3+2]-=90}snowGeo.attributes.position.needsUpdate=true}
+  if(intro.on)introUpdate(dt);else{
   const portrait=innerWidth<innerHeight;
   camT.set(st.px*.6,portrait?3.9:3.4,portrait?8:7);
   camera.position.lerp(camT,1-Math.exp(-8*dt));
-  camera.lookAt(st.px*.4,1,-11);
+  camera.lookAt(st.px*.4,1,-11);}
   renderer.render(scene,camera);
 }
 frame();
