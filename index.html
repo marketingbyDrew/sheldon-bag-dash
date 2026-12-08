@@ -30,6 +30,9 @@ canvas{display:block;touch-action:none}
 .bib i::before,.bib i::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
 .bib b{display:block;font:32px/1 "Archivo Black",sans-serif;text-align:center;padding:8px 4px 2px;font-variant-numeric:tabular-nums}
 .bib small{display:block;text-align:center;font-size:13px;font-weight:700;padding-bottom:6px}
+.bibw{position:absolute;left:14px;top:14px}.bibw .bib{position:static}
+.mult{position:absolute;right:-14px;top:-12px;background:var(--g);border:3px solid var(--ink);border-radius:12px;font:18px/1 "Archivo Black",sans-serif;padding:5px 8px;box-shadow:3px 3px 0 var(--ink);transform:scale(0);transition:transform .2s cubic-bezier(.2,1.6,.4,1)}
+body.shell .mult{transform:scale(1)}
 .bags{position:absolute;right:14px;top:14px;display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:30px;padding:6px 14px 6px 8px;box-shadow:4px 4px 0 var(--ink);font:24px/1 "Archivo Black",sans-serif}
 .bags svg{width:34px;height:34px}
 .bags.pop{animation:pop .25s}
@@ -43,7 +46,7 @@ body:not(.started) .bib,body:not(.started) .bags{display:none}
 .hint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(20,20,20,.78);color:#fff;border-radius:20px;padding:8px 16px;font-size:14px;font-weight:700;white-space:nowrap;transition:opacity .6s}
 </style>
 <div class="hud" id="hud">
-  <div class="bib" aria-label="Score"><i></i><b id="score">0</b><small>points</small></div>
+  <div class="bibw"><div class="bib" aria-label="Score"><i></i><b id="score">0</b><small>points</small></div><span class="mult" aria-label="Points times 1.25">x1.25</span></div>
   <div class="bags" id="bagBox" aria-label="Bags collected"><svg viewBox="0 0 40 40"><path d="M13 14v-3a7 7 0 0 1 14 0v3" fill="none" stroke="#141414" stroke-width="3"/><rect x="6" y="13" width="28" height="23" rx="3" fill="#1f9d5c" stroke="#141414" stroke-width="2.5"/><g fill="#fff"><rect x="10" y="17" width="5.5" height="4.5" rx="1"/><rect x="17.3" y="17" width="5.5" height="4.5" rx="1"/><rect x="24.5" y="17" width="5.5" height="4.5" rx="1"/><rect x="10" y="23.5" width="5.5" height="4.5" rx="1"/><rect x="17.3" y="23.5" width="5.5" height="4.5" rx="1"/><rect x="24.5" y="23.5" width="5.5" height="4.5" rx="1"/><rect x="10" y="30" width="5.5" height="3.5" rx="1"/><rect x="17.3" y="30" width="5.5" height="3.5" rx="1"/><rect x="24.5" y="30" width="5.5" height="3.5" rx="1"/></g></svg><span id="bags">0</span></div>
   <button class="pause" id="pauseBtn" aria-label="Pause"><span></span><span></span></button>
   <button class="mute" id="muteBtn" aria-label="Music on or off"><svg viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#141414"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
@@ -110,7 +113,7 @@ body:not(.started) .bib,body:not(.started) .bags{display:none}
     <div class="keys">
       <span><kbd>Swipe</kbd> <kbd>← →</kbd></span><span>Switch lanes, dodge snowmen and presents</span>
       <span><kbd>Swipe up</kbd> <kbd>↑</kbd></span><span>Jump the hurdles</span>
-      <span><kbd>Swipe down</kbd> <kbd>↓</kbd></span><span>Ride in your shell under banners. Hold ↓, or swipe down and tap to pop out</span>
+      <span><kbd>Swipe down</kbd> <kbd>↓</kbd></span><span>Shell up: 50% faster, x1.25 points, slides under banners. Hold ↓, or swipe down and tap to pop out</span>
     </div>
     <div class="bar" id="bar"><i id="barFill"></i></div>
     <button class="btn" id="startBtn" disabled>Loading Sheldon…</button>
@@ -389,7 +392,7 @@ const blob=new THREE.Mesh(new THREE.CircleGeometry(.4,24),new THREE.MeshBasicMat
 blob.rotation.x=-Math.PI/2; blob.position.y=.01; scene.add(blob);
 let mixer=null, model=null, tucked=false;
 const spinG=new THREE.Group(), tuckG=new THREE.Group(), tuckOff=new THREE.Vector3(), shellParts=[], bodyParts=[];
-function setTuck(on){if(on===tucked||!shellParts.length)return;tucked=on;bodyParts.forEach(o=>o.visible=!on);spinG.rotation.y=0;tuckG.position.set(0,0,0);tuckG.rotation.x=on?-Math.PI/2:0;if(on){player.rotation.z=0;player.updateMatrixWorld(true);const sb=new THREE.Box3();shellParts.forEach(o=>{o.computeBoundingBox?.();sb.expandByObject(o)});const c=sb.getCenter(new THREE.Vector3());tuckG.position.set(player.position.x-c.x,player.position.y-sb.min.y,player.position.z-c.z)}if(on)beep(220,.18,'sine',.06)}
+function setTuck(on){if(on===tucked||!shellParts.length)return;tucked=on;document.body.classList.toggle('shell',on);bodyParts.forEach(o=>o.visible=!on);spinG.rotation.y=0;tuckG.position.set(0,0,0);tuckG.rotation.x=on?-Math.PI/2:0;if(on){player.rotation.z=0;player.updateMatrixWorld(true);const sb=new THREE.Box3();shellParts.forEach(o=>{o.computeBoundingBox?.();sb.expandByObject(o)});const c=sb.getCenter(new THREE.Vector3());tuckG.position.set(player.position.x-c.x,player.position.y-sb.min.y,player.position.z-c.z)}if(on)beep(220,.18,'sine',.06)}
 const st=window.__st={mode:'loading',lane:0,px:0,y:0,vy:0,slide:0,speed:START_SPEED,dist:0,bags:0,t:0,nextRow:30,hintT:0};
 
 async function loadModel(){
@@ -431,10 +434,10 @@ $('muteBtn').classList.toggle('off',!musicOn);$('muteBtn').onclick=()=>setMusic(
 function beep(f,d,type='square',v=.06){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f*1.5,ac.currentTime+d);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
 
 // game flow
-function reset(){for(const m of movers)if(!m.keep)scene.remove(m.obj);movers=movers.filter(m=>m.keep);movers.forEach(m=>m.keep=false);Object.assign(st,{lane:0,px:0,y:0,vy:0,slide:0,speed:START_SPEED,dist:0,bags:0,t:0,nextRow:30,phase:0,held:false,lock:false});$('bags').textContent='0';$('score').textContent='0';player.rotation.set(0,0,0);player.scale.set(1,1,1);setTuck(false)}
+function reset(){for(const m of movers)if(!m.keep)scene.remove(m.obj);movers=movers.filter(m=>m.keep);movers.forEach(m=>m.keep=false);Object.assign(st,{lane:0,px:0,y:0,vy:0,slide:0,speed:START_SPEED,dist:0,bags:0,t:0,nextRow:30,phase:0,held:false,lock:false,pts:0,boost:1,base:START_SPEED});$('bags').textContent='0';$('score').textContent='0';player.rotation.set(0,0,0);player.scale.set(1,1,1);setTuck(false)}
 function start(){if(st.mode!=='ready'&&st.mode!=='over')return;try{ac=ac||new AudioContext();ac.resume();startMusic()}catch(e){}const fresh=movers.some(m=>m.keep);reset();for(let z=fresh?-62:-40;z>-115;z-=16)spawnRow(z);st.mode='play';st.hintT=4;$('hint').textContent='Swipe or use arrow keys';$('startVeil').hidden=true;$('overVeil').hidden=true;document.body.classList.add('play','started');$('hint').style.opacity=1}
 function toast(msg){$('hint').textContent=msg;$('hint').style.opacity=1;st.hintT=3}
-function score(){return Math.floor(st.dist)+st.bags*25}
+function score(){return Math.floor(st.pts)}
 function crash(type){
   st.mode='over';document.body.classList.remove('play');beep(140,.35,'sawtooth',.08);
   const sc=score(),nb=sc>best; if(nb){best=sc;try{localStorage.setItem('sheldon-dash-best',best)}catch(e){}}
@@ -551,10 +554,11 @@ function frame(){
   requestAnimationFrame(frame);
   const dt=Math.min(clock.getDelta(),.05), playing=st.mode==='play';
   if(playing){
-    st.t+=dt; st.speed=st.t<50?Math.min(MAX_SPEED,START_SPEED+st.t*.4):MAX_SPEED+Math.min(8,(st.t-50)*.06);
+    st.t+=dt; st.base=st.t<50?Math.min(MAX_SPEED,START_SPEED+st.t*.4):MAX_SPEED+Math.min(8,(st.t-50)*.06);
+    st.boost+=((tucked?1.5:1)-st.boost)*(1-Math.exp(-4*dt)); st.speed=st.base*st.boost;
     if(st.t>55&&st.phase<1){st.phase=1;toast('Heads up! Stuff is falling off the roofs')}
     if(st.t>110&&st.phase<2){st.phase=2;toast('Rush hour on Main Street')}
-    const dz=st.speed*dt; st.dist+=dz;
+    const dz=st.speed*dt; st.dist+=dz; st.pts+=dz*(tucked?1.25:1);
     roadTex.offset.y+=dz/16;walkTex.offset.y+=dz/4;
     for(const p of scenery){p.position.z+=dz;if(p.position.z>14)p.position.z-=SPAN}
     // spawn
@@ -570,7 +574,7 @@ function frame(){
       if(m.type==='fall'){const k=Math.min(1,Math.max(0,(m.z+34)/20));m.pres.position.y=12*(1-k*k);m.pres.rotation.y=(1-k)*3;m.ring.material.opacity=k>=1?0:.35+.35*Math.abs(Math.sin(st.t*8));m.ring.scale.setScalar(1+.25*(1-k))}
       if(m.dead||m.z<-2||m.z>2)continue;
       const dx=Math.abs(m.lane*LANE-st.px);
-      if(m.type==='bag'){if(dx<1&&Math.abs(m.z)<.8&&Math.abs(m.y-(st.y+.5))<1.1){m.dead=true;scene.remove(m.obj);st.bags++;$('bags').textContent=st.bags;const bb=$('bagBox');bb.classList.remove('pop');void bb.offsetWidth;bb.classList.add('pop');beep(880,.1,'square',.04)}continue}
+      if(m.type==='bag'){if(dx<1&&Math.abs(m.z)<.8&&Math.abs(m.y-(st.y+.5))<1.1){m.dead=true;scene.remove(m.obj);st.bags++;st.pts+=tucked?31.25:25;$('bags').textContent=st.bags;const bb=$('bagBox');bb.classList.remove('pop');void bb.offsetWidth;bb.classList.add('pop');beep(880,.1,'square',.04)}continue}
       if(dx>.95||Math.abs(m.z)>.45)continue;
       if(m.type==='hurdle'&&st.y>.75)continue;
       if(m.type==='fall'&&m.pres.position.y>1.6)continue;
