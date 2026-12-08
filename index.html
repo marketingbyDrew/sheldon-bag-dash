@@ -231,26 +231,56 @@ function clockTower(side){
   const wr=new THREE.Mesh(new THREE.TorusGeometry(.55,.14,8,20),hollyM);wr.position.set(tx-side*1.45,9.4,tz);wr.rotation.y=Math.PI/2;g.add(wr,part(SPH,redM,.12,.12,.12,tx-side*1.5,8.95,tz));
   return g;
 }
-// The MARC Group storefront (194 Main St S): black front, lit logo sign, green trim, projecting blade sign
-const MARC_GREEN=0x39B54A, logoImg=new Image();
-const marcSignTex=canvasTex(1024,256,(x,w,h)=>{x.fillStyle='#0f0f10';x.fillRect(0,0,w,h);x.strokeStyle='#39B54A';x.lineWidth=14;x.strokeRect(7,7,w-14,h-14)});
-const bladeTex=canvasTex(512,256,(x,w,h)=>{x.fillStyle='#0f0f10';x.fillRect(0,0,w,h);x.strokeStyle='#39B54A';x.lineWidth=12;x.strokeRect(6,6,w-12,h-12)});
-logoImg.onload=()=>{for(const [t,pad] of [[marcSignTex,30],[bladeTex,40]]){const c=t.image,x=c.getContext('2d'),r=logoImg.width/logoImg.height;let lh=c.height-pad*2,lw=lh*r;if(lw>c.width-pad*2){lw=c.width-pad*2;lh=lw/r}x.drawImage(logoImg,(c.width-lw)/2,(c.height-lh)/2,lw,lh);t.needsUpdate=true}};
-logoImg.src='marc-logo.png';
-function marcStore(side){
-  const f=facade(2,{b:'#1c1d20',k:'paint',a:0},'');const g=building(side,f),fx=-side*3.02;
-  const signM=new THREE.MeshStandardMaterial({map:marcSignTex,emissiveMap:marcSignTex,emissive:0xffffff,emissiveIntensity:.85});
-  const sign=new THREE.Mesh(new THREE.BoxGeometry(.18,1.25,5.4),[signM,signM,ink,ink,ink,ink]);sign.position.set(fx-side*.09,3.1,0);g.add(sign);
-  g.add(part(BOX,snowMat,.32,.12,5.4,fx-side*.12,3.78,0));
-  for(let i=0;i<14;i++){const b=new THREE.Mesh(bulbGeo,bulbMats[i%4]);b.position.set(fx-side*.2,3.8,-2.6+i*.4);g.add(b)}
-  g.children.filter(c=>c.scale.x===1.3&&c.scale.z===5.2).forEach(c=>c.material=M(MARC_GREEN));
-  const bm=new THREE.MeshStandardMaterial({map:bladeTex,emissiveMap:bladeTex,emissive:0xffffff,emissiveIntensity:.8});
-  const blade=new THREE.Mesh(new THREE.BoxGeometry(1.7,.85,.08),[ink,ink,ink,ink,bm,ink]);blade.position.set(fx-side*1.2,5.1,3.4);g.add(blade);
-  g.add(part(CYL,ink,.03,1.4,.03,fx-side*.65,5.6,3.4,0,Math.PI/2),part(BOX,snowMat,1.7,.1,.14,fx-side*1.2,5.58,3.4));
-  const wr=new THREE.Mesh(new THREE.TorusGeometry(.5,.13,8,20),hollyM);wr.position.set(fx-side*.1,5.2,-1.5);wr.rotation.y=Math.PI/2;g.add(wr,part(SPH,redM,.1,.1,.1,fx-side*.16,4.8,-1.5));
-  return g;
+// The MARC Group at 194 Main St S, drawn from Drew's photo: red brick, 4 sash windows, black storefront, lit sign, painted windows
+const signImg=new Image();
+function marcFacade(){
+  const W=13,H=7.8,w=1024,k=w/W,h=Math.round(k*H),c=[0,1].map(()=>{const e=document.createElement('canvas');e.width=w;e.height=h;return e.getContext('2d')});const [x,gl]=c;
+  x.fillStyle='#93402f';x.fillRect(0,0,w,h);gl.fillStyle='#000';gl.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=9){x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,y,w,1.5);for(let xx=(y/9%2)*14;xx<w;xx+=28)x.fillRect(xx,y,1.5,9)}
+  for(const [y0,t] of [[k*.2,k*.28],[k*.75,k*.22]]){x.fillStyle='#7d3326';x.fillRect(0,y0,w,t);x.fillStyle='rgba(0,0,0,.25)';for(let xx=0;xx<w;xx+=18)x.fillRect(xx,y0+t-7,10,7)}
+  const top=h-k*3.9;
+  for(const cx of [.22,.42,.62,.81]){const ww=k*.95,wh=k*2.15,x0=cx*w-ww/2,y0=k*1.45+(cx===.22||cx===.81?k*.25:0);
+    x.fillStyle='#d6cdb6';x.fillRect(x0-14,y0-k*.32,ww+28,k*.3);x.fillRect(x0-8,y0+wh+6,ww+16,k*.14);
+    x.fillStyle='#16171a';x.fillRect(x0-6,y0-6,ww+12,wh+12);
+    for(let r=0;r<4;r++)for(let q=0;q<3;q++){const px=x0+q*ww/3+3,py=y0+r*wh/4+3,pw=ww/3-6,ph=wh/4-6;x.fillStyle=r<2?'#9fb4c8':'#f3d48c';x.fillRect(px,py,pw,ph);if(r>=2){gl.fillStyle='#e8c070';gl.fillRect(px,py,pw,ph)}}
+    x.fillStyle='#16171a';x.fillRect(x0-6,y0+wh/2-4,ww+12,8);x.fillStyle='#fff';for(let n=0;n<4;n++){x.beginPath();x.arc(x0+Math.random()*ww,y0+Math.random()*wh*.5,2.5,0,7);x.fill()}}
+  x.fillStyle='#1d1e21';x.fillRect(w*.08,top,w*.84,h-top);
+  x.fillStyle='#2a2b2f';x.fillRect(w*.07,top-k*.12,w*.86,k*.22);x.fillStyle='#8f9499';x.fillRect(w*.07,top-k*.14,w*.86,5);
+  for(const bx of [.075,.925]){x.fillStyle='#2a2b2f';x.fillRect(bx*w-16,top-k*.12,32,k*.8);x.beginPath();x.arc(bx*w,top-k*.3,14,0,7);x.fill()}
+  const sy=top+k*.28,sh=k*.62;
+  const sw=w*.47; signImg.onload=()=>{for(const g of [x,gl]){const r=signImg.width/signImg.height;let dh=sh*.78,dw=dh*r;if(dw>sw){dw=sw;dh=dw/r}g.drawImage(signImg,w/2-dw/2+w*.02,sy+(sh-dh)/2,dw,dh)}marcTex.forEach(t=>t.needsUpdate=true)};
+  const wy=top+k*1.1,wh2=k*2.0,bottom=wy+wh2;
+  const win=(x0,x1,paint)=>{const ww=(x1-x0)*w;x.fillStyle='#111214';x.fillRect(x0*w-8,wy-8,ww+16,wh2+16);
+    for(const g of [x,gl]){g.fillStyle=g===x?'#e9c77e':'#c9a45c';g.fillRect(x0*w,wy,ww,wh2)}
+    if(!paint)return;x.fillStyle='rgba(30,22,12,.35)';x.fillRect(x0*w,wy,ww,wh2*.5);
+    for(const g of [x,gl]){g.fillStyle='#ffffff';g.beginPath();g.moveTo(x0*w,bottom);for(let q=0;q<=10;q++)g.lineTo(x0*w+q*ww/10,bottom-wh2*.13-Math.sin(q*1.7)*6);g.lineTo(x1*w,bottom);g.fill();
+      for(let t=0;t<7;t++){const tx=x0*w+ww*(.08+t*.135),th=wh2*(.22+(t%3)*.07);g.beginPath();g.moveTo(tx,bottom-wh2*.12-th);g.lineTo(tx-th*.28,bottom-wh2*.1);g.lineTo(tx+th*.28,bottom-wh2*.1);g.fill()}
+      g.strokeStyle='#ffffff';g.lineWidth=3;g.beginPath();for(let q=0;q<6;q++){const a=x0*w+q*ww/6;g.moveTo(a,wy+8);g.quadraticCurveTo(a+ww/12,wy+34,a+ww/6,wy+8)}g.stroke();
+      for(let q=0;q<6;q++){g.beginPath();g.arc(x0*w+q*ww/6+ww/12,wy+50,6,0,7);g.fill()}
+      g.fillStyle='rgba(255,255,255,.9)';for(let n=0;n<14;n++){g.beginPath();g.arc(x0*w+Math.random()*ww,wy+60+Math.random()*wh2*.45,2.5,0,7);g.fill()}}};
+  win(.14,.37,1);win(.385,.445,0);win(.555,.625,0);win(.655,.885,1);
+  x.fillStyle='#e8b64a';x.font=`italic 600 ${Math.round(k*.3)}px Georgia,serif`;x.textAlign='center';x.fillText('Merry',w*.255,wy+wh2*.42);x.fillText('Christmas',w*.255,wy+wh2*.58);
+  x.strokeStyle='#e8b64a';x.lineWidth=3;x.beginPath();x.moveTo(w*.77,wy+wh2*.25);x.lineTo(w*.73,wy+wh2*.78);x.lineTo(w*.81,wy+wh2*.78);x.closePath();x.stroke();
+  x.fillStyle='#111214';x.fillRect(w*.455,wy-8,w*.09,wh2+k*.75);x.fillStyle='#2b2d31';x.fillRect(w*.462,wy,w*.076,wh2+k*.62);
+  x.fillStyle='#fff';x.font=`bold ${Math.round(k*.17)}px Arial,sans-serif`;x.fillText('194',w*.5,wy+k*.3);
+  x.fillStyle='#16171a';x.fillRect(w*.08,bottom+8,w*.84,h-bottom-8);x.strokeStyle='#2c2d31';x.lineWidth=4;for(let q=0;q<10;q++)x.strokeRect(w*.1+q*w*.081,bottom+18,w*.07,h-bottom-30);
+  const marcTex=c.map(g=>{const t=new THREE.CanvasTexture(g.canvas);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t});
+  signImg.src='marc-sign.png';return {map:marcTex[0],glow:marcTex[1],H};
 }
-for(const s of [-1,1])for(let i=0;i<32;i++){const b=(s<0&&i===6)?clockTower(s):(s>0&&(i===3||i===19))?marcStore(s):building(s,FACADES[Math.floor(Math.random()*FACADES.length)]);place(b,14-3.25-i*6.5)}
+const MARC_F=marcFacade();
+function marcStore(side){
+  const g=new THREE.Group(),wallM=M(0x7f3526),fm=new THREE.MeshStandardMaterial({map:MARC_F.map,emissiveMap:MARC_F.glow,emissive:0xffffff,emissiveIntensity:.9,roughness:.9});
+  const mats=Array(6).fill(wallM);mats[side<0?0:1]=fm;const H=MARC_F.H,fx=-side*3.02;
+  const b=new THREE.Mesh(new THREE.BoxGeometry(6,H,13),mats);b.position.y=H/2;g.add(b);
+  g.add(part(BOX,M(0x5e281d),6.3,.3,13.1,0,H-.15,0),part(BOX,snowMat,6.3,.38,13.2,0,H+.16,0),part(BOX,snowMat,.5,.22,13,-side*3.15,H-.02,0));
+  g.add(part(BOX,M(0x2a2b2f),.4,.22,11.2,fx-side*.2,3.95,0),part(BOX,snowMat,.5,.14,11.2,fx-side*.25,4.1,0));
+  for(let i=0;i<22;i++){const b2=new THREE.Mesh(bulbGeo,new THREE.MeshBasicMaterial({color:0xfff1c4}));b2.position.set(fx-side*.25,3.72-Math.sin((i%4)/4*Math.PI)*.12,-5.2+i*.5);g.add(b2)}
+  const bladeTex=canvasTex(512,256,(x,w,h)=>{x.fillStyle='#e9e2d4';x.fillRect(0,0,w,h)});const bimg=new Image();bimg.onload=()=>{const x=bladeTex.image.getContext('2d');x.globalCompositeOperation='source-over';const r=bimg.width/bimg.height,lh=150,lw=lh*r;const t=document.createElement('canvas');t.width=lw;t.height=lh;const tx=t.getContext('2d');tx.drawImage(bimg,0,0,lw,lh);tx.globalCompositeOperation='source-in';tx.fillStyle='#16171a';tx.fillRect(0,0,lw,lh);x.drawImage(t,(512-lw)/2,(256-lh)/2);bladeTex.needsUpdate=true};bimg.src='marc-logo.png';
+  const bm=new THREE.MeshStandardMaterial({map:bladeTex});const blade=new THREE.Mesh(new THREE.BoxGeometry(1.2,.6,.08),[ink,ink,ink,ink,bm,ink]);blade.position.set(fx-side*.75,3.3,6.1);g.add(blade);
+  g.add(part(CYL,ink,.03,.9,.03,fx-side*.4,3.65,6.1,0,Math.PI/2));
+  g.position.x=side*11.5;return g;
+}
+for(const s of [-1,1])for(let i=0;i<32;i++){if(s>0&&(i===4||i===20))continue;const z=14-3.25-i*6.5;if(s>0&&(i===3||i===19)){place(marcStore(s),z-3.25);continue}place((s<0&&i===6)?clockTower(s):building(s,FACADES[Math.floor(Math.random()*FACADES.length)]),z)}
 
 // lamp posts with wreaths, string lights across the street
 const flagM=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,map:canvasTex(128,64,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#d52b1e';x.fillRect(0,0,32,h);x.fillRect(96,0,32,h);x.beginPath();const P=[[0,-24],[4,-15],[9,-17],[7,-5],[15,-12],[17,-8],[23,-9],[20,-2],[24,1],[12,9],[13,14],[2,12],[2,22],[-2,22],[-2,12],[-13,14],[-12,9],[-24,1],[-20,-2],[-23,-9],[-17,-8],[-15,-12],[-7,-5],[-9,-17],[-4,-15]];P.forEach(([px,py],i)=>i?x.lineTo(64+px*.95,33+py*.95):x.moveTo(64+px*.95,33+py*.95));x.fill()})});
