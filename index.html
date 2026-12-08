@@ -219,7 +219,9 @@ function facade(floors,st,shop,tower){
   const [x,gl]=c; x.fillStyle=st.b;x.fillRect(0,0,w,h);gl.fillStyle='#000';gl.fillRect(0,0,w,h);
   if(st.k==='brick'){x.fillStyle='rgba(0,0,0,.1)';for(let y=0;y<h;y+=7)x.fillRect(0,y,w,1.5)}
   if(st.k==='wood'){x.fillStyle='rgba(0,0,0,.22)';for(let y=0;y<h;y+=9)x.fillRect(0,y,w,2)}
-  const trim=st.k==='brick'?'#e9e0cc':'#18191b';
+  if(st.k==='siding'){x.fillStyle='rgba(0,0,0,.1)';for(let y=0;y<h;y+=7)x.fillRect(0,y,w,1.5)}
+  if(st.k==='stone'){x.fillStyle='rgba(0,0,0,.13)';for(let y=0;y<h;y+=14){x.fillRect(0,y,w,2);for(let xx=(y/14%2)*20;xx<w;xx+=40)x.fillRect(xx,y,2,14)}}
+  const trim=st.tr||(st.k==='brick'||st.k==='stone'?'#e9e0cc':'#18191b');
   x.fillStyle=st.k==='brick'?'#e9e0cc':'#1c1d20';x.fillRect(0,k*.6,w,k*.22);
   const both=(f,lit)=>{f(x,lit?'#ffd98a':'#2c3655');if(lit)f(gl,'#ffcf73')};
   for(let fl=0;fl<floors-1;fl++){const top=k*(1+fl*3.2+.6);for(const cx of [.2,.5,.8]){const lit=Math.random()<.65,ww=k*.85,wh=k*1.7,x0=cx*w-ww/2,r=st.a?ww/2:0;
@@ -230,7 +232,7 @@ function facade(floors,st,shop,tower){
   const gTop=h-k*3.2;
   if(tower){x.fillStyle='#c9c3b4';x.fillRect(0,h-k*1.1,w,k*1.1);x.fillStyle='rgba(0,0,0,.15)';for(let i=0;i<w;i+=32)x.fillRect(i,h-k*1.1,2,k*1.1);
     for(const cx of [.2,.5,.8]){const ww=k*.95,x0=cx*w-ww/2,t=gTop+k*.2;x.fillStyle='#e9e0cc';x.beginPath();x.roundRect(x0-6,t-6,ww+12,k*1.9+12,[ww/2+6,ww/2+6,2,2]);x.fill();both((g,col)=>{g.fillStyle=col;g.beginPath();g.roundRect(x0,t,ww,k*1.9,[ww/2,ww/2,0,0]);g.fill()},true)}}
-  else{x.fillStyle='#1c1d20';x.fillRect(0,gTop,w,k*3.2);
+  else{x.fillStyle=st.sf||'#1c1d20';x.fillRect(0,gTop,w,k*3.2);
     x.fillStyle='#f3e7c8';let fs=Math.round(k*.36);x.font=`bold ${fs}px Georgia,serif`;while(x.measureText(shop).width>w*.9&&fs>10){fs--;x.font=`bold ${fs}px Georgia,serif`}x.textAlign='center';x.textBaseline='middle';x.fillText(shop,w/2,gTop+k*.32);
     for(let i=0;i<14;i++){x.fillStyle='#1d6b3a';x.beginPath();x.arc(i*w/13,gTop+k*.66,9,0,Math.PI);x.fill();x.fillStyle=gl.fillStyle=['#ff4040','#ffd24a','#5cc8ff'][i%3];for(const g of [x,gl]){g.beginPath();g.arc(i*w/13+8,gTop+k*.74,3.5,0,7);g.fill()}}
     both((g,col)=>{g.fillStyle=col;g.fillRect(w*.06,gTop+k*1.15,w*.6,k*1.8)},true);
@@ -241,12 +243,12 @@ function facade(floors,st,shop,tower){
 }
 const FACADES=STYLES.map((s,i)=>facade(2+(i%3===0),s,SHOPS[i]));
 const AWN=[0x1c1d20,0x1c1d20,0x1c1d20,0x1f3d2c,0x5b1f24];
-function building(side,f){
+function building(side,f,awn){
   const g=new THREE.Group(), wallM=M(new THREE.Color(f.col).multiplyScalar(.8)), fm=new THREE.MeshStandardMaterial({map:f.map,emissiveMap:f.glow,emissive:0xffffff,emissiveIntensity:.9,roughness:.9});
   const mats=Array(6).fill(wallM); mats[side<0?0:1]=fm;
   const b=new THREE.Mesh(new THREE.BoxGeometry(6,f.H,6.5),mats); b.position.y=f.H/2; g.add(b);
   g.add(part(BOX,M(0x26272a),6.35,.35,6.6,0,f.H-.25,0), part(BOX,snowMat,6.3,.38,6.7,0,f.H+.16,0),part(BOX,snowMat,.5,.22,6.6,-side*3.15,f.H-.02,0));
-  if(!f.tower){const aw=part(BOX,M(AWN[Math.floor(Math.random()*AWN.length)]),1.3,.07,5.2,-side*3.6,2.5,0,0,side*-.3);g.add(aw,part(BOX,snowMat,1.2,.05,5,-side*3.6,2.56,0,0,side*-.3))}
+  if(!f.tower&&awn!==null){const aw=part(BOX,awn&&awn.isMaterial?awn:M(awn??AWN[Math.floor(Math.random()*AWN.length)]),1.3,.07,5.2,-side*3.6,2.5,0,0,side*-.3);g.add(aw,part(BOX,snowMat,1.2,.05,5,-side*3.6,2.56,0,0,side*-.3))}
   g.position.x=side*11.5; return g;
 }
 // the 1914 post office clock tower
@@ -312,7 +314,52 @@ function marcStore(side){
   g.add(part(CYL,ink,.03,.9,.03,fx-side*.4,3.65,6.1,0,Math.PI/2));
   g.position.x=side*11.5;return g;
 }
-for(const s of [-1,1])for(let i=0;i<32;i++){if(s>0&&(i===4||i===20))continue;const z=14-3.25-i*6.5;if(s>0&&(i===3||i===19)){place(marcStore(s),z-3.25);continue}place((s<0&&i===6)?clockTower(s):building(s,FACADES[Math.floor(Math.random()*FACADES.length)]),z)}
+// Main St South, Davis Dr to Water St, in order, from Street View. Right side (x>0) = west side, left = east side.
+const stripeAwn=new THREE.MeshStandardMaterial({map:canvasTex(64,16,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#f2efe6':'#1f6f4a';x.fillRect(i*8,0,8,h)}}),roughness:.8});
+function gableRoof(g,side,H,depth,mat,rise){const run=depth/2,th=Math.atan2(rise,run),L=Math.hypot(run,rise)+.25;
+  for(const s of [-1,1]){g.add(part(BOX,mat,6.4,.18,L,0,H+rise/2,s*run/2,s*th,0),part(BOX,snowMat,6.2,.12,L-.1,0,H+rise/2+.14,s*run/2,s*th,0))}
+  const sh=new THREE.Shape();sh.moveTo(-run,0);sh.lineTo(run,0);sh.lineTo(0,rise);sh.closePath();const tri=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.1,bevelEnabled:false}),mat);tri.rotation.y=Math.PI/2;tri.position.set(-side*3.02,H,0);g.add(tri)}
+function house(side,col,k,sign){const f=facade(2,{b:col,k:k||'siding',a:0,sf:col,tr:'#f4f1ea'},sign||'');const g=building(side,f,null);g.children.splice(1,3);gableRoof(g,side,f.H-.6,6.5,M(0x4a4f57),2.2);
+  g.add(part(BOX,M(0xf2efe6),1.4,.12,4.6,-side*3.7,2.3,0),part(BOX,snowMat,1.4,.14,4.6,-side*3.7,2.43,0));for(const z of [-2.1,2.1])g.add(part(CYL,M(0xf2efe6),.07,2.3,.07,-side*4.3,1.15,z));return g}
+function stoneChurch(side){const g=new THREE.Group(),stone=M(0x9fa1a3),f=facade(2,{b:'#9fa1a3',k:'stone',a:1,sf:'#9fa1a3',tr:'#cfcfc8'},'',true);
+  const fm=new THREE.MeshStandardMaterial({map:f.map,emissiveMap:f.glow,emissive:0xffffff,emissiveIntensity:.7,roughness:.95});const mats=Array(6).fill(stone);mats[side<0?0:1]=fm;
+  const b=new THREE.Mesh(new THREE.BoxGeometry(6,f.H,13),mats);b.position.y=f.H/2;g.add(b);
+  const rise=5,run=6.5;for(const s of [-1,1])g.add(part(BOX,M(0x55595e),6.4,.2,Math.hypot(run,rise)+.3,0,f.H+rise/2,s*run/2,s*Math.atan2(rise,run),0),part(BOX,snowMat,6.2,.14,Math.hypot(run,rise),0,f.H+rise/2+.16,s*run/2,s*Math.atan2(rise,run),0));
+  g.add(part(BOX,stone,1.2,3.2,1.2,0,f.H+rise+1.2,0),part(CONE,M(0x55595e),1,1.6,1,0,f.H+rise+3.5,0),part(BOX,M(0x2c3655),.1,2.6,1.4,-side*3.02,f.H-1.6,0));
+  g.add(part(BOX,M(0xffffff),1.8,1.1,.1,-side*4.6,.55,4.2),part(BOX,M(0xffffff),1.8,1.1,.1,-side*4.6,.55,-4.2));g.position.x=side*11.5;return g}
+function spireChurch(side){const g=new THREE.Group(),stone=M(0xd9d4c7),f=facade(2,{b:'#d9d4c7',k:'stone',a:1,sf:'#d9d4c7',tr:'#f4f1ea'},'',true);
+  const fm=new THREE.MeshStandardMaterial({map:f.map,emissiveMap:f.glow,emissive:0xffffff,emissiveIntensity:.7,roughness:.95});const mats=Array(6).fill(stone);mats[side<0?0:1]=fm;
+  const b=new THREE.Mesh(new THREE.BoxGeometry(6,f.H,13),mats);b.position.y=f.H/2;g.add(b);gableRoof(g,side,f.H,13,M(0x6b6f75),3);
+  const tx=-side*2.2;g.add(part(BOX,stone,3,13,3,tx,6.5,0),part(BOX,M(0xf4f1ea),3.2,.35,3.2,tx,13.1,0),part(BOX,stone,2.2,3,2.2,tx,14.8,0),part(CONE,M(0x8f949a),1.7,9,1.7,tx,20.8,0),part(BOX,M(0x2c3655),.1,2.4,1.2,tx-side*1.52,9,0),part(BOX,M(0x2c3655),.1,1.4,.9,tx-side*1.12,15,0));
+  g.add(part(BOX,M(0xd4af37,{metalness:.5}),.12,1.2,.12,tx,25.8,0),part(BOX,M(0xd4af37,{metalness:.5}),.12,.12,.7,tx,25.95,0));
+  const wr=new THREE.Mesh(new THREE.TorusGeometry(.6,.15,8,20),hollyM);wr.position.set(tx-side*1.55,11.3,0);wr.rotation.y=Math.PI/2;g.add(wr);g.position.x=side*11.5;return g}
+function sideStreet(side,name){const g=new THREE.Group(),rd=new THREE.Mesh(new THREE.PlaneGeometry(14,5.6),M(0x55585f));rd.rotation.x=-Math.PI/2;rd.position.set(0,.18,0);g.add(rd);
+  for(let i=0;i<6;i++)g.add(part(BOX,M(0xf2f2f2),.5,.02,5.2,-side*(5.6-i*.0)+side*i*0,.2,0));g.children.splice(1);
+  for(let i=0;i<7;i++){const st=part(BOX,M(0xf2f2f2),3.2,.02,.45,-side*0,.2,-2.4+i*.8);st.position.x=-side*(-1.6);g.add(st)}
+  for(const z of [-3.2,3.2])g.add(part(BOX,snowMat,14,.5,.6,0,.25,z));
+  const post=part(CYL,ink,.05,3.2,.05,-side*-.5,1.6,3.3),sg=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.5),new THREE.MeshStandardMaterial({side:THREE.DoubleSide,map:canvasTex(256,64,(x,w,h)=>{x.fillStyle='#1d5e3a';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold 34px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(name,w/2,h/2+2)})}));sg.position.set(-side*-.5,3.05,3.3);
+  g.add(post,sg);g.position.x=side*12.2;return g}
+const shop=(floors,b,k,a,sign,awn,sf)=>({t:'shop',f:facade(floors,{b,k,a,sf},sign),awn});
+const WEST=[ // north to south
+  {t:'house',col:'#e9e0c9',k:'siding'},shop(2,'#8e9a8c','wood',0,'',0x1c1d20,'#8a3b2c'),{t:'house',col:'#6f7f95',k:'siding'},
+  shop(2,'#8c3a2c','brick',1,'Lucky Devil Tattoo',0x7a1f24),shop(1,'#7b4a35','brick',0,'Color Pro Hair',0x6e737a),{t:'house',col:'#a24a35',k:'brick'},
+  {t:'street',name:'Millard Ave'},shop(2,'#d8cdb8','paint',0,'Main Street RMT'),{t:'stonechurch'},shop(2,'#9c4a35','brick',1,'Olde Village'),
+  {t:'street',name:'Park Ave'},{t:'tower'},shop(2,'#7a5a43','wood',0,'The Cabin'),{t:'marc'},shop(3,'#a0503a','brick',0,'Bob Lepp & Associates'),
+  {t:'street',name:'Botsford St'},shop(3,'#e6cf8a','paint',1,'Books Records Music',stripeAwn,'#1d3b2c'),shop(2,'#c98a86','paint',0,'Cafe'),shop(2,'#8e9aa6','siding',1,'Gifts'),
+  shop(2,'#8c3a2c','brick',1,'Brewhouse',0x7a1f24),shop(2,'#7a5a43','wood',0,'Flowers'),shop(2,'#d8c39a','brick',0,'Pizza',0x24406e)];
+const EAST=[
+  shop(2,'#9aa3ac','siding',0,'',0x5b2a4a),shop(2,'#e6dcc2','paint',0,'',0x8a2424,'#e6dcc2'),{t:'house',col:'#f2efe6',k:'siding'},
+  shop(2,'#9c4a35','brick',1,''),{t:'house',col:'#5f7186',k:'siding'},{t:'spire'},{t:'house',col:'#9c4a35',k:'brick'},
+  shop(2,'#a9c1d3','siding',0,'',0x1c1d20,'#e8dcc0'),shop(3,'#2e3034','paint',1,'Metropolis Mercantile'),shop(2,'#a0503a','brick',1,'The Maids Cottage'),
+  shop(2,'#e6d3a8','brick',0,'Bakery'),shop(3,'#8e9aa6','siding',1,'Antiques'),shop(3,'#9c4a35','brick',1,'Hungry Brew Hops'),shop(2,'#d8c39a','brick',0,'Deli'),
+  shop(3,'#c9ccd1','siding',1,'Ghost Taco'),shop(2,'#8c3a2c','brick',0,'Barber'),shop(2,'#a0503a','brick',1,'Toys'),{t:'house',col:'#b9b6ae',k:'stone'}];
+const SLOTS=32;
+function wide(t){return t==='marc'||t==='stonechurch'||t==='spire'}
+for(const [s,list] of [[1,WEST],[-1,EAST]]){let slot=0;
+  for(const b of list){if(slot>=SLOTS)break;const n=wide(b.t)?2:1,z=14-3.25-slot*6.5-(n-1)*3.25;
+    const o=b.t==='shop'?building(s,b.f,b.awn):b.t==='house'?house(s,b.col,b.k):b.t==='tower'?clockTower(s):b.t==='marc'?marcStore(s):b.t==='stonechurch'?stoneChurch(s):b.t==='spire'?spireChurch(s):sideStreet(s,b.name);
+    place(o,z);slot+=n}
+  while(slot<SLOTS){place(building(s,FACADES[Math.floor(Math.random()*FACADES.length)]),14-3.25-slot*6.5);slot++}}
 
 // lamp posts with wreaths, string lights across the street
 const flagM=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,map:canvasTex(128,64,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#d52b1e';x.fillRect(0,0,32,h);x.fillRect(96,0,32,h);x.beginPath();const P=[[0,-24],[4,-15],[9,-17],[7,-5],[15,-12],[17,-8],[23,-9],[20,-2],[24,1],[12,9],[13,14],[2,12],[2,22],[-2,22],[-2,12],[-13,14],[-12,9],[-24,1],[-20,-2],[-23,-9],[-17,-8],[-15,-12],[-7,-5],[-9,-17],[-4,-15]];P.forEach(([px,py],i)=>i?x.lineTo(64+px*.95,33+py*.95):x.moveTo(64+px*.95,33+py*.95));x.fill()})});
