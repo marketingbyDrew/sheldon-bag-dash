@@ -548,6 +548,33 @@ function endIntro(){
 $('skipBtn').onclick=endIntro;
 $('playBtn').onclick=()=>{$('splash').hidden=true;try{ac=ac||new AudioContext();ac.resume();startMusic()}catch(e){}if(reduced){$('fade').classList.add('out');endIntro()}else startIntro()};
 
+// shell FX: drift sparks under the shell + screen speed lines
+const SP=260,spGeo=new THREE.BufferGeometry(),spPos=new Float32Array(SP*3).fill(-50),spCol=new Float32Array(SP*3),spVel=new Float32Array(SP*3),spLife=new Float32Array(SP);let spI=0,shellT=0;
+spGeo.setAttribute('position',new THREE.BufferAttribute(spPos,3));spGeo.setAttribute('color',new THREE.BufferAttribute(spCol,3));
+const sparks=new THREE.Points(spGeo,new THREE.PointsMaterial({size:.3,vertexColors:true,transparent:true,depthWrite:false,fog:false,blending:THREE.AdditiveBlending,map:canvasTex(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.35,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)})}));sparks.frustumCulled=false;scene.add(sparks);
+const TIERS=[[.2,.55,1],[1,.45,.02],[1,.15,.7]];
+function sparkUpdate(dt,emit){
+  if(emit){shellT+=dt;const c=TIERS[shellT<1.2?0:shellT<2.5?1:2];for(let n=0;n<5;n++){const i=spI=(spI+1)%SP,side=n%2?1:-1;
+    spPos[i*3]=st.px+side*(.3+Math.random()*.15);spPos[i*3+1]=.08;spPos[i*3+2]=.25+Math.random()*.2;
+    spVel[i*3]=side*(1+Math.random()*2.2);spVel[i*3+1]=2+Math.random()*3;spVel[i*3+2]=4+Math.random()*6;spLife[i]=.25+Math.random()*.25;
+    const b=.85+Math.random()*.15;spCol[i*3]=c[0]*b;spCol[i*3+1]=c[1]*b;spCol[i*3+2]=c[2]*b}}
+  else shellT=0;
+  for(let i=0;i<SP;i++){if(spLife[i]<=0)continue;spLife[i]-=dt;if(spLife[i]<=0){spPos[i*3+1]=-50;continue}
+    spVel[i*3+1]-=18*dt;spPos[i*3]+=spVel[i*3]*dt;spPos[i*3+1]=Math.max(.02,spPos[i*3+1]+spVel[i*3+1]*dt);spPos[i*3+2]+=spVel[i*3+2]*dt;
+    const f=Math.min(1,spLife[i]/.2);spCol[i*3]*=.97+.03*f;spCol[i*3+1]*=.96+.04*f;spCol[i*3+2]*=.96+.04*f}
+  spGeo.attributes.position.needsUpdate=true;spGeo.attributes.color.needsUpdate=true;
+}
+const spc=document.createElement('canvas');spc.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';document.body.append(spc);const sx2=spc.getContext('2d');let lineA=0;
+function speedLines(dt,on){
+  lineA+=((on?1:0)-lineA)*(1-Math.exp(-6*dt));
+  const W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio);if(spc.width!==W*dpr){spc.width=W*dpr;spc.height=H*dpr}
+  sx2.setTransform(dpr,0,0,dpr,0,0);sx2.clearRect(0,0,W,H);if(lineA<.02||reduced)return;
+  const cx=W/2,cy=H*.42,R=Math.hypot(W,H)*.6;sx2.lineCap='round';
+  for(let n=0;n<44;n++){const a=Math.random()*Math.PI*2,r0=R*(.45+Math.random()*.35),r1=r0+R*(.12+Math.random()*.3);
+    sx2.strokeStyle=`rgba(255,255,255,${(.4+Math.random()*.45)*lineA})`;sx2.lineWidth=1+Math.random()*2.5;
+    sx2.beginPath();sx2.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);sx2.lineTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);sx2.stroke()}
+}
+
 // loop
 let now=0;const clock=new THREE.Clock(), camT=new THREE.Vector3();
 function frame(){
@@ -593,6 +620,7 @@ function frame(){
   now+=dt;for(const c of cheer){if(!c.k)continue;c.g.position.y=Math.abs(Math.sin(now*4*c.k+c.ph))*.12;if(c.arm)c.arm.rotation.z=-.45+Math.sin(now*7+c.ph)*.4}
   if(mixer&&!tucked&&(playing||st.mode==='ready'))mixer.update(dt*(playing?Math.min(1.8,st.speed/START_SPEED):.6));
   if(!reduced||playing){const a=snowGeo.attributes.position.array;for(let i=0;i<SN;i++){a[i*3+1]-=dt*1.4;a[i*3+2]+=playing?st.speed*dt*.6:0;if(a[i*3+1]<0)a[i*3+1]+=14;if(a[i*3+2]>10)a[i*3+2]-=90}snowGeo.attributes.position.needsUpdate=true}
+  sparkUpdate(dt,playing&&tucked&&st.y<.05&&!reduced);speedLines(dt,playing&&tucked);
   if(intro.on)introUpdate(dt);else{
   const portrait=innerWidth<innerHeight;
   camT.set(st.px*.6,portrait?3.9:3.4,portrait?8:7);
