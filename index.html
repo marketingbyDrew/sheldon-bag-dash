@@ -120,7 +120,7 @@ body:not(.started) .bib,body:not(.started) .bags{display:none}
       <span><kbd>Swipe</kbd> <kbd>← →</kbd></span><span>Switch lanes, dodge snowmen and presents</span>
       <span><kbd>Swipe up</kbd> <kbd>↑</kbd></span><span>Jump the hurdles</span>
       <span><kbd>Swipe down</kbd> <kbd>↓</kbd></span><span>Quick duck under banners</span>
-      <span><kbd>Hold ↓</kbd> <kbd>Hold swipe</kbd></span><span>Shell ride: 50% faster, x1.25 points. Grab bags to fill the shell meter</span>
+      <span><kbd>Hold ↓</kbd> <kbd>Hold swipe</kbd></span><span>Shell ride: 50% faster, x1.25 points. Fill the shell meter with bags to unlock it</span>
     </div>
     <div class="bar" id="bar"><i id="barFill"></i></div>
     <button class="btn" id="startBtn" disabled>Loading Sheldon…</button>
@@ -490,10 +490,10 @@ $('muteBtn').classList.toggle('off',!musicOn);$('muteBtn').onclick=()=>setMusic(
 function beep(f,d,type='square',v=.06){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f*1.5,ac.currentTime+d);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
 
 // game flow
-function reset(){for(const m of movers)if(!m.keep)scene.remove(m.obj);movers=movers.filter(m=>m.keep);movers.forEach(m=>m.keep=false);Object.assign(st,{lane:0,px:0,y:0,vy:0,slide:0,speed:START_SPEED,dist:0,bags:0,t:0,nextRow:30,phase:0,held:false,shell:false,linger:0,holdT:0,meter:0,denied:false,pts:0,boost:1,base:START_SPEED});$('bags').textContent='0';$('score').textContent='0';player.rotation.set(0,0,0);player.scale.set(1,1,1);setTuck(false)}
+function reset(){for(const m of movers)if(!m.keep)scene.remove(m.obj);movers=movers.filter(m=>m.keep);movers.forEach(m=>m.keep=false);Object.assign(st,{lane:0,px:0,y:0,vy:0,slide:0,speed:START_SPEED,dist:0,bags:0,t:0,nextRow:30,phase:0,held:false,shell:false,linger:0,holdT:0,meter:0,charged:false,denied:false,pts:0,boost:1,base:START_SPEED});$('bags').textContent='0';$('score').textContent='0';player.rotation.set(0,0,0);player.scale.set(1,1,1);setTuck(false)}
 function start(){if(st.mode!=='ready'&&st.mode!=='over')return;try{ac=ac||new AudioContext();ac.resume();startMusic()}catch(e){}const fresh=movers.some(m=>m.keep);reset();for(let z=fresh?-62:-40;z>-115;z-=16)spawnRow(z);st.mode='play';st.hintT=4;$('hint').textContent='Swipe or use arrow keys';$('startVeil').hidden=true;$('overVeil').hidden=true;document.body.classList.add('play','started');$('hint').style.opacity=1}
 function shellFx(){return tucked&&(st.shell||st.linger>0)}
-let lastFx=null;function meterUI(){const f=$('meterFill');f.style.width=(st.meter*100).toFixed(1)+'%';$('meter').classList.toggle('full',st.meter>.98);const fx=shellFx();if(fx!==lastFx){lastFx=fx;document.body.classList.toggle('shell',fx)}}
+let lastFx=null;function meterUI(){const f=$('meterFill');f.style.width=(st.meter*100).toFixed(1)+'%';$('meter').classList.toggle('full',st.charged);const fx=shellFx();if(fx!==lastFx){lastFx=fx;document.body.classList.toggle('shell',fx)}}
 function meterDenied(){const m=$('meter');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake');beep(160,.12,'square',.04)}
 function toast(msg){$('hint').textContent=msg;$('hint').style.opacity=1;st.hintT=3}
 let overT=0;
@@ -652,9 +652,9 @@ function frame(){
     st.nextRow-=dz; if(st.nextRow<=0){spawnRow(-115);st.nextRow=Math.max(st.t>110?10.5:13,22-st.t*.08)+Math.random()*(st.t>110?4:6)}
     // player physics
     st.vy-=28*dt; st.y=Math.max(0,st.y+st.vy*dt); if(st.y===0)st.vy=0;
-    if(st.held){st.holdT+=dt;if(!st.shell&&st.holdT>.18){if(st.meter>.02)st.shell=true;else if(!st.denied){st.denied=true;meterDenied()}}}
-    if(st.shell){st.meter-=.4*dt;st.slide=Math.max(st.slide,.15);if(st.meter<=0){st.meter=0;st.shell=false;st.held=false;st.slide=.3;st.linger=0}}
-    else{st.meter=Math.max(0,st.meter-.04*dt);st.slide=Math.max(0,st.slide-dt);if(!st.held)st.denied=false}
+    if(st.held){st.holdT+=dt;if(!st.shell&&st.holdT>.18){if(st.charged&&st.meter>0)st.shell=true;else if(!st.denied){st.denied=true;meterDenied()}}}
+    if(st.shell){st.meter-=.4*dt;st.slide=Math.max(st.slide,.15);if(st.meter<=0){st.meter=0;st.charged=false;st.shell=false;st.held=false;st.slide=.3;st.linger=0}}
+    else{st.slide=Math.max(0,st.slide-dt);if(!st.held)st.denied=false}
     st.linger=Math.max(0,st.linger-dt);meterUI();
     const tx=st.lane*LANE, k=1-Math.exp(-14*dt), prev=st.px; st.px+=(tx-st.px)*k;
     // move + collide
@@ -664,11 +664,11 @@ function frame(){
       if(m.type==='fall'){const k=Math.min(1,Math.max(0,(m.z+34)/20));m.pres.position.y=12*(1-k*k);m.pres.rotation.y=(1-k)*3;m.ring.material.opacity=k>=1?0:.35+.35*Math.abs(Math.sin(st.t*8));m.ring.scale.setScalar(1+.25*(1-k))}
       if(m.dead||m.z<-2||m.z>2)continue;
       const dx=Math.abs(m.lane*LANE-st.px);
-      if(m.type==='bag'){if(dx<1&&Math.abs(m.z)<.8&&Math.abs(m.y-(st.y+.5))<1.1){m.dead=true;scene.remove(m.obj);st.bags++;st.pts+=shellFx()?31.25:25;st.meter=Math.min(1,st.meter+.07);$('bags').textContent=st.bags;const bb=$('bagBox');bb.classList.remove('pop');void bb.offsetWidth;bb.classList.add('pop');beep(880,.1,'square',.04)}continue}
+      if(m.type==='bag'){if(dx<1&&Math.abs(m.z)<.8&&Math.abs(m.y-(st.y+.5))<1.1){m.dead=true;scene.remove(m.obj);st.bags++;st.pts+=shellFx()?31.25:25;if(!st.charged){st.meter=Math.min(1,st.meter+.07);if(st.meter>=1)st.charged=true}$('bags').textContent=st.bags;const bb=$('bagBox');bb.classList.remove('pop');void bb.offsetWidth;bb.classList.add('pop');beep(880,.1,'square',.04)}continue}
       if(dx>.95||Math.abs(m.z)>.45)continue;
       if(m.type==='hurdle'&&st.y>.75)continue;
       if(m.type==='fall'&&m.pres.position.y>1.6)continue;
-      if(m.type==='banner'&&st.slide>0)continue;
+      if(m.type==='banner'&&st.slide>0&&st.y<.5)continue;
       crash(m.type);break;
     }
     movers=movers.filter(m=>{if(m.z>12||m.dead){if(!m.dead)scene.remove(m.obj);return false}return true});
