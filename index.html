@@ -198,7 +198,7 @@ function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.widt
 function rr(x,c,a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r);x.fillStyle=c;x.fill()}
 
 // Main Street at dusk: road, sidewalks, storefronts, lamp posts, string lights, sideline crowd (all recycled)
-const SPAN=208, ROAD_LEN=260;
+const SLOTS=46, SPAN=SLOTS*6.5, ROAD_LEN=260;
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.75,...o});
 const snowMat=M(0xf4f8fb,{roughness:1}), ink=M(0x141414), redM=M(0xc8202e), furM=M(0xffffff), skinM=M(0xf1c7a5), goldM=M(0xe8b931,{metalness:.4,roughness:.4}), elfM=M(0x2e9e4f), deerM=M(0x8b5a2b), gingerM=M(0xb8692e), hollyM=M(0x1d6b3a);
 const SPH=new THREE.SphereGeometry(1,16,12), CYL=new THREE.CylinderGeometry(1,1,1,14), CONE=new THREE.ConeGeometry(1,1,14), BOX=new THREE.BoxGeometry(1,1,1);
@@ -329,13 +329,13 @@ function gableRoof(g,side,H,depth,mat,rise){const run=depth/2,th=Math.atan2(rise
   const sh=new THREE.Shape();sh.moveTo(-run,0);sh.lineTo(run,0);sh.lineTo(0,rise);sh.closePath();const tri=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.1,bevelEnabled:false}),mat);tri.rotation.y=Math.PI/2;tri.position.set(-side*3.02,H,0);g.add(tri)}
 function house(side,col,k,sign){const f=facade(2,{b:col,k:k||'siding',a:0,sf:col,tr:'#f4f1ea'},sign||'');const g=building(side,f,null);g.children.splice(1,3);gableRoof(g,side,f.H-.6,6.5,M(0x4a4f57),2.2);
   g.add(part(BOX,M(0xf2efe6),1.4,.12,4.6,-side*3.7,2.3,0),part(BOX,snowMat,1.4,.14,4.6,-side*3.7,2.43,0));for(const z of [-2.1,2.1])g.add(part(CYL,M(0xf2efe6),.07,2.3,.07,-side*4.3,1.15,z));return g}
-function stoneChurch(side){const g=new THREE.Group(),stone=M(0x9fa1a3),f=facade(2,{b:'#9fa1a3',k:'stone',a:1,sf:'#9fa1a3',tr:'#cfcfc8'},'',true);
+function stoneChurch(side,col='#9fa1a3'){const g=new THREE.Group(),stone=M(col),f=facade(2,{b:col,k:'stone',a:1,sf:col,tr:'#f4f1ea'},'',true);
   const fm=new THREE.MeshStandardMaterial({map:f.map,emissiveMap:f.glow,emissive:0xffffff,emissiveIntensity:.7,roughness:.95});const mats=Array(6).fill(stone);mats[side<0?0:1]=fm;
   const b=new THREE.Mesh(new THREE.BoxGeometry(6,f.H,13),mats);b.position.y=f.H/2;g.add(b);
   const rise=5,run=6.5;for(const s of [-1,1])g.add(part(BOX,M(0x55595e),6.4,.2,Math.hypot(run,rise)+.3,0,f.H+rise/2,s*run/2,s*Math.atan2(rise,run),0),part(BOX,snowMat,6.2,.14,Math.hypot(run,rise),0,f.H+rise/2+.16,s*run/2,s*Math.atan2(rise,run),0));
   g.add(part(BOX,stone,1.2,3.2,1.2,0,f.H+rise+1.2,0),part(CONE,M(0x55595e),1,1.6,1,0,f.H+rise+3.5,0),part(BOX,M(0x2c3655),.1,2.6,1.4,-side*3.02,f.H-1.6,0));
   g.add(part(BOX,M(0xffffff),1.8,1.1,.1,-side*4.6,.55,4.2),part(BOX,M(0xffffff),1.8,1.1,.1,-side*4.6,.55,-4.2));g.position.x=side*11.5;return g}
-function spireChurch(side){const g=new THREE.Group(),stone=M(0xd9d4c7),f=facade(2,{b:'#d9d4c7',k:'stone',a:1,sf:'#d9d4c7',tr:'#f4f1ea'},'',true);
+function spireChurch(side,col='#d9d4c7'){const g=new THREE.Group(),stone=M(col),f=facade(2,{b:col,k:'stone',a:1,sf:col,tr:'#f4f1ea'},'',true);
   const fm=new THREE.MeshStandardMaterial({map:f.map,emissiveMap:f.glow,emissive:0xffffff,emissiveIntensity:.7,roughness:.95});const mats=Array(6).fill(stone);mats[side<0?0:1]=fm;
   const b=new THREE.Mesh(new THREE.BoxGeometry(6,f.H,13),mats);b.position.y=f.H/2;g.add(b);gableRoof(g,side,f.H,13,M(0x6b6f75),3);
   const tx=-side*2.2;g.add(part(BOX,stone,3,13,3,tx,6.5,0),part(BOX,M(0xf4f1ea),3.2,.35,3.2,tx,13.1,0),part(BOX,stone,2.2,3,2.2,tx,14.8,0),part(CONE,M(0x8f949a),1.7,9,1.7,tx,20.8,0),part(BOX,M(0x2c3655),.1,2.4,1.2,tx-side*1.52,9,0),part(BOX,M(0x2c3655),.1,1.4,.9,tx-side*1.12,15,0));
@@ -348,33 +348,58 @@ function sideStreet(side,name){const g=new THREE.Group(),rd=new THREE.Mesh(new T
   const post=part(CYL,ink,.05,3.2,.05,-side*-.5,1.6,3.3),sg=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.5),new THREE.MeshStandardMaterial({side:THREE.DoubleSide,map:canvasTex(256,64,(x,w,h)=>{x.fillStyle='#1d5e3a';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='bold 34px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(name,w/2,h/2+2)})}));sg.position.set(-side*-.5,3.05,3.3);
   g.add(post,sg);g.position.x=side*12.2;return g}
 const shop=(floors,b,k,a,sign,awn,sf)=>({t:'shop',f:facade(floors,{b,k,a,sf},sign),awn});
-const WEST=[ // north to south
-  {t:'house',col:'#e9e0c9',k:'siding'},shop(2,'#8e9a8c','wood',0,'',0x1c1d20,'#8a3b2c'),{t:'house',col:'#6f7f95',k:'siding'},
-  shop(2,'#8c3a2c','brick',1,'Lucky Devil Tattoo',0x7a1f24),shop(1,'#7b4a35','brick',0,'Color Pro Hair',0x6e737a),{t:'house',col:'#a24a35',k:'brick'},
-  {t:'street',name:'Millard Ave'},shop(2,'#d8cdb8','paint',0,'Main Street RMT'),{t:'stonechurch'},shop(2,'#9c4a35','brick',1,'Olde Village'),
-  {t:'street',name:'Park Ave'},{t:'tower'},shop(2,'#7a5a43','wood',0,'The Cabin'),{t:'marc'},shop(3,'#a0503a','brick',0,'Bob Lepp & Associates'),
-  {t:'street',name:'Botsford St'},shop(3,'#e6cf8a','paint',1,'Books Records Music',stripeAwn,'#1d3b2c'),shop(2,'#c98a86','paint',0,'Cafe'),shop(2,'#8e9aa6','siding',1,'Gifts'),
-  shop(2,'#8c3a2c','brick',1,'Brewhouse',0x7a1f24),shop(2,'#7a5a43','wood',0,'Flowers'),shop(2,'#d8c39a','brick',0,'Pizza',0x24406e)];
+function flagTex(){return canvasTex(128,64,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#d52b1e';x.fillRect(0,0,32,h);x.fillRect(96,0,32,h);x.beginPath();const P=[[0,-24],[4,-15],[9,-17],[7,-5],[15,-12],[17,-8],[23,-9],[20,-2],[24,1],[12,9],[13,14],[2,12],[2,22],[-2,22],[-2,12],[-13,14],[-12,9],[-24,1],[-20,-2],[-23,-9],[-17,-8],[-15,-12],[-7,-5],[-9,-17],[-4,-15]];P.forEach(([px,py],i)=>i?x.lineTo(64+px*.95,33+py*.95):x.moveTo(64+px*.95,33+py*.95));x.fill()})}
+function park(side){const g=new THREE.Group(),lawn=new THREE.Mesh(new THREE.PlaneGeometry(6,6.3),snowMat);lawn.rotation.x=-Math.PI/2;lawn.position.set(0,.2,0);g.add(lawn);
+  g.add(part(CYL,M(0xd9dde2,{metalness:.5}),.06,7,.06,-side*1,3.5,0));const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.7),new THREE.MeshStandardMaterial({side:THREE.DoubleSide,map:flagTex()}));fl.position.set(-side*1,6.4,.72);fl.rotation.y=Math.PI/2;g.add(fl);
+  const t=pine();t.g.position.set(side*1.2,0,-1.6);t.g.scale.setScalar(1.3);g.add(t.g);g.add(part(BOX,M(0x6b4a2b),.4,.08,1.6,-side*2,.6,1.8));g.position.x=side*11.5;return g}
+// Main St South from Drew's photos, Dec 2026. Run starts at the church by Water St and heads north.
+// LEFT (x<0) = west side (MARC side), RIGHT (x>0) = east side. Each list runs south to north.
+const WEST=[
+  {t:'spire',col:'#b9966a'},{t:'street',name:'Water St'},
+  shop(2,'#e6dcc6','paint',0,'The Fresh Tea Shop',null,'#e6dcc6'),shop(1,'#232427','paint',0,'Cash & Carry',null),
+  shop(2,'#a0472f','brick',0,'Nutmeg',null,'#8f8a80'),shop(2,'#a0472f','brick',0,'',0x3fb0a8,'#8f8a80'),
+  shop(2,'#8f8a80','stone',0,'Sushi',0x7a1f24),shop(2,'#b59a72','stone',0,'Brad Jones Karate',null),
+  {t:'house',col:'#e9e0c9',k:'siding',sign:'Charles E. Boyd Insurance'},shop(2,'#2a2b2f','paint',0,'The Lounge',0x5b2a8a),
+  shop(2,'#8c3a2c','brick',0,'The George Brewing Co.',null),shop(2,'#8c3a2c','brick',0,'Bene Bene',0x7a1f24),shop(2,'#8c3a2c','brick',0,'Ultimate Fades',null),
+  {t:'street',name:'Timothy St'},
+  shop(3,'#a5452f','brick',0,"Tommy's Toys & Treasures",null),shop(2,'#eef0f2','siding',0,'Omatsu Eats',null),shop(2,'#ece6d6','paint',0,'Life is Good',null),
+  shop(2,'#e8e2d2','paint',1,'Hempen Jewellers',null,'#5f6b64'),shop(2,'#8e9aa6','paint',1,'Main Street Tattoo',null,'#5f6b64'),shop(2,'#9ba5ae','paint',1,'La Palma',null),
+  shop(2,'#4a4f57','paint',0,'',0xa3302b),shop(2,'#e3a9a2','paint',0,'Replenish',null),shop(3,'#efd27a','paint',1,'Books Records Art Music',stripeAwn,'#1d3b2c'),
+  {t:'street',name:'Botsford St'},
+  shop(3,'#9c4a35','brick',0,'Wayside Comics & Cocktails',null),shop(3,'#9c4a35','brick',0,'Conscious Find',null,'#f2f0ea'),shop(2,'#a0472f','brick',0,'Olde Village Free House',null),
+  {t:'marc'},shop(2,'#8e9aa6','paint',0,'Butcher Boutique',null),shop(2,'#e2cf9e','brick',0,'Xcentrix Cigar',null),shop(2,'#7a5a43','wood',0,'The Cabin',null),
+  {t:'tower'},{t:'street',name:'Park Ave'},
+  {t:'stonechurch',col:'#e4dccb'},{t:'house',col:'#9c4a35',k:'brick'},shop(3,'#e3ddcf','paint',0,'Mainstreet',null,'#8f8a80'),{t:'street',name:'Millard Ave'}];
 const EAST=[
-  shop(2,'#9aa3ac','siding',0,'',0x5b2a4a),shop(2,'#e6dcc2','paint',0,'',0x8a2424,'#e6dcc2'),{t:'house',col:'#f2efe6',k:'siding'},
-  shop(2,'#9c4a35','brick',1,''),{t:'house',col:'#5f7186',k:'siding'},{t:'spire'},{t:'house',col:'#9c4a35',k:'brick'},
-  shop(2,'#a9c1d3','siding',0,'',0x1c1d20,'#e8dcc0'),shop(3,'#2e3034','paint',1,'Metropolis Mercantile'),shop(2,'#a0503a','brick',1,'The Maids Cottage'),
-  shop(2,'#e6d3a8','brick',0,'Bakery'),shop(3,'#8e9aa6','siding',1,'Antiques'),shop(3,'#9c4a35','brick',1,'Hungry Brew Hops'),shop(2,'#d8c39a','brick',0,'Deli'),
-  shop(3,'#c9ccd1','siding',1,'Ghost Taco'),shop(2,'#8c3a2c','brick',0,'Barber'),shop(2,'#a0503a','brick',1,'Toys'),{t:'house',col:'#b9b6ae',k:'stone'}];
-const SLOTS=32;
-function wide(t){return t==='marc'||t==='stonechurch'||t==='spire'}
-for(const [s,list] of [[1,WEST],[-1,EAST]]){let slot=0;
+  shop(2,'#cfd0cc','paint',0,'PinPoint Health',0x24406e),shop(2,'#9aa0a6','siding',0,'',null),shop(2,'#b8836a','brick',0,'Sparkle Hair',null,'#e7d2d6'),
+  shop(2,'#3a3c40','paint',0,'',null),shop(1,'#e2cf9e','brick',0,'Ghost Taco',null),shop(1,'#eceae4','paint',0,'',0xdcdde6),
+  shop(2,'#2a2b2f','paint',0,'Unito Kitchen & Bar',null),shop(2,'#b56a5e','brick',0,'Time Square Convenience',0x1c1d20),shop(2,'#9c4a35','brick',0,'',0x55595e,'#8f8a80'),
+  shop(2,'#8f8a80','stone',0,'',null),shop(1,'#e8b4bf','paint',0,'',null),shop(3,'#c9ccd1','siding',1,'La Gabbia',null),shop(2,'#9c4a35','brick',1,'BikeSports',null,'#d6cdb8'),
+  {t:'street',name:'Timothy St'},
+  shop(1,'#cfd0cc','paint',0,'The Hair Company Salon',null),shop(3,'#ecd99a','brick',1,'Dana Beauty Salon',null),shop(2,'#9c4a35','brick',1,"Maids' Cottage",null),
+  shop(2,'#a9adb3','siding',0,'',null,'#eceae4'),shop(2,'#a9adb3','siding',0,'Fine Jewellery',0x24406e),shop(2,'#5a2a2e','paint',0,'',null),
+  shop(2,'#dccaa0','brick',1,'Hungry Brew Hops',null),shop(2,'#9c4a35','brick',1,'Urban Social',null),shop(2,'#eeeeea','brick',1,'Shortliffe Hinds Law',0x24406e),
+  shop(2,'#f0efea','brick',1,'Pilates Hub',null),shop(3,'#b59a72','brick',0,'Chip + Mail',0x1f5fb0),
+  {t:'street',name:'Doug Duncan Dr'},
+  shop(2,'#e6d9b8','brick',0,'La Mexicanada',null),shop(2,'#ece4d4','paint',1,'Robins IDA Pharmacy',null),shop(2,'#a0472f','brick',1,"McCullough's Irish Teahouse",null),
+  {t:'wide',f:facade(2,{b:'#232427',k:'paint',a:0},'Metropolis Mercantile')},shop(2,'#ece6d6','paint',0,'Made in Mexico',0x7a1f24),{t:'park'},
+  {t:'house',col:'#7d8a80',k:'siding'},{t:'house',col:'#5b6068',k:'siding'},shop(2,'#a9b0b8','siding',0,'Europa Travel & Tours',null),shop(2,'#a9b0b8','siding',0,'Optical',null),
+  shop(1,'#8f6a55','stone',0,'Roadhouse & Rose',null),{t:'house',col:'#8c3a2c',k:'brick'},shop(1,'#7a3a2c','brick',0,'Laengert Law',null),{t:'house',col:'#9c4a35',k:'brick'},
+  {t:'spire',col:'#eceae4'},{t:'house',col:'#a0472f',k:'brick'},{t:'wide',f:facade(2,{b:'#7a3a2c',k:'brick',a:0},'Old Flame Brewing Co.')}];
+function wideShop(side,f){const g=building(side,f,null);g.children[0].geometry=new THREE.BoxGeometry(6,f.H,13);g.children.slice(1).forEach(c=>c.scale.z*=2);return g}
+function wide(t){return t==='marc'||t==='stonechurch'||t==='spire'||t==='wide'}
+for(const [s,list] of [[-1,WEST],[1,EAST]]){let slot=0;
   for(const b of list){if(slot>=SLOTS)break;const n=wide(b.t)?2:1,z=14-3.25-slot*6.5-(n-1)*3.25;
-    const o=b.t==='shop'?building(s,b.f,b.awn):b.t==='house'?house(s,b.col,b.k):b.t==='tower'?clockTower(s):b.t==='marc'?marcStore(s):b.t==='stonechurch'?stoneChurch(s):b.t==='spire'?spireChurch(s):sideStreet(s,b.name);
+    const o=b.t==='shop'?building(s,b.f,b.awn):b.t==='house'?house(s,b.col,b.k,b.sign):b.t==='tower'?clockTower(s):b.t==='marc'?marcStore(s):b.t==='stonechurch'?stoneChurch(s,b.col):b.t==='spire'?spireChurch(s,b.col):b.t==='wide'?wideShop(s,b.f):b.t==='park'?park(s):sideStreet(s,b.name);
     place(o,z);slot+=n}
-  while(slot<SLOTS){place(building(s,FACADES[Math.floor(Math.random()*FACADES.length)]),14-3.25-slot*6.5);slot++}}
+  while(slot<SLOTS){place(building(s,facade(2,STYLES[slot%STYLES.length],''),null),14-3.25-slot*6.5);slot++}}
 
 // lamp posts with wreaths, string lights across the street
-const flagM=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,map:canvasTex(128,64,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#d52b1e';x.fillRect(0,0,32,h);x.fillRect(96,0,32,h);x.beginPath();const P=[[0,-24],[4,-15],[9,-17],[7,-5],[15,-12],[17,-8],[23,-9],[20,-2],[24,1],[12,9],[13,14],[2,12],[2,22],[-2,22],[-2,12],[-13,14],[-12,9],[-24,1],[-20,-2],[-23,-9],[-17,-8],[-15,-12],[-7,-5],[-9,-17],[-4,-15]];P.forEach(([px,py],i)=>i?x.lineTo(64+px*.95,33+py*.95):x.moveTo(64+px*.95,33+py*.95));x.fill()})});
+const flagM=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,map:flagTex()});
 function lamp(side){const g=new THREE.Group();g.add(part(CYL,ink,.07,4.2,.07,0,2.1,0),part(CYL,ink,.16,.25,.16,0,.12,0),part(BOX,new THREE.MeshBasicMaterial({color:0xffe6a8}),.32,.42,.32,0,4.35,0),part(CONE,ink,.3,.3,.3,0,4.7,0),part(CONE,snowMat,.26,.16,.26,0,4.86,0));
   const wr=new THREE.Mesh(new THREE.TorusGeometry(.28,.09,8,18),hollyM);wr.position.set(-side*.12,2.8,0);wr.rotation.y=Math.PI/2;g.add(wr);g.add(part(SPH,redM,.08,.08,.08,-side*.22,2.55,0));const fl=new THREE.Mesh(new THREE.PlaneGeometry(.8,.4),flagM);fl.position.set(-side*.45,3.65,0);g.add(fl,part(CYL,ink,.015,.5,.015,-side*.25,3.85,0,0,Math.PI/2));g.position.x=side*5.4;return g}
-function lightString(){const g=new THREE.Group();for(let i=0;i<=24;i++){const t=i/24,x=-5.4+t*10.8,y=4.35-Math.sin(t*Math.PI)*.7;const b=new THREE.Mesh(bulbGeo,bulbMats[i%4]);b.position.set(x,y-.08,0);g.add(b)}return g}
-for(let i=0;i<16;i++){const z=14-i*13;place(lamp(-1),z);place(lamp(1),z);if(i%2===0)place(lightString(),z)}
+function lightString(){const g=new THREE.Group();for(let i=0;i<=24;i++){const t=i/24,x=-5.4+t*10.8,y=5.6-Math.sin(t*Math.PI)*.5;const b=new THREE.Mesh(bulbGeo,bulbMats[i%4]);b.position.set(x,y-.08,0);g.add(b)}return g}
+for(let i=0;i<Math.round(SPAN/13);i++){const z=14-i*13;place(lamp(-1),z);place(lamp(1),z);if(i%2===0)place(lightString(),z)}
 
 // sideline crowd: Santa, reindeer, elves, gingerbread, decorated trees
 function wave(g,x,y,mat,len,hand){const p=new THREE.Group();p.position.set(x,y,0);p.add(part(CYL,mat,.09,len,.09,0,len/2,0));p.add(part(SPH,hand,.11,.11,.11,0,len,0));g.add(p);return p}
@@ -398,7 +423,7 @@ function gingerbread(){const g=new THREE.Group(),ic=M(0xffffff,{roughness:.4});g
 function pine(){const g=new THREE.Group();g.add(part(CYL,M(0x6b4a2b),.12,.6,.12,0,.3,0));for(let i=0;i<3;i++){g.add(part(CONE,M(0x046d43),.9-i*.22,1.1,.9-i*.22,0,1+i*.6,0),part(CONE,snowMat,.62-i*.17,.28,.62-i*.17,0,1.45+i*.6,0))}
   for(let i=0;i<9;i++){const a=i*1.9,r=.78-i*.07;const b=new THREE.Mesh(bulbGeo,bulbMats[i%4]);b.position.set(Math.cos(a)*r,.8+i*.22,Math.sin(a)*r);g.add(b)}g.add(part(SPH,goldM,.12,.12,.12,0,2.55,0));return {g,arm:null,k:0}}
 const CROWD=[santa,reindeer,elf,gingerbread,pine,elf,reindeer,gingerbread];
-for(const s of [-1,1])for(let i=0;i<20;i++){const c=CROWD[(i*3+(s>0?2:0))%CROWD.length]();c.g.position.x=s*(6.4+Math.random()*.9);c.g.rotation.y=s<0?.9:-.9;c.ph=Math.random()*6;c.side=s;place(c.g,14-5-i*10.4);cheer.push(c)}
+for(const s of [-1,1])for(let i=0;i<28;i++){const c=CROWD[(i*3+(s>0?2:0))%CROWD.length]();c.g.position.x=s*(6.4+Math.random()*.9);c.g.rotation.y=s<0?.9:-.9;c.ph=Math.random()*6;c.side=s;place(c.g,14-5-i*SPAN/28);cheer.push(c)}
 // snowfall
 const SN=1500,snowGeo=new THREE.BufferGeometry(),sp=new Float32Array(SN*3);
 for(let i=0;i<SN;i++){sp[i*3]=(Math.random()-.5)*40;sp[i*3+1]=Math.random()*14;sp[i*3+2]=-Math.random()*90+10}
