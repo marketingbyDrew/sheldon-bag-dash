@@ -34,8 +34,8 @@ canvas{display:block;touch-action:none}
 .mult{position:absolute;right:-14px;top:-12px;background:var(--g);border:3px solid var(--ink);border-radius:12px;font:18px/1 "Archivo Black",sans-serif;padding:5px 8px;box-shadow:3px 3px 0 var(--ink);transform:scale(0);transition:transform .2s cubic-bezier(.2,1.6,.4,1)}
 body.shell .mult{transform:scale(1)}
 .meter{position:absolute;left:16px;top:150px;display:flex;flex-direction:column;align-items:center;gap:10px}
-.meter .ico{position:relative;width:52px;height:52px;display:grid;place-items:center}
-.shellico{width:44px;height:44px;position:relative;z-index:1;filter:drop-shadow(2px 2px 0 #141414)}
+.meter .ico{position:relative;width:64px;height:52px;display:grid;place-items:center}
+.shellico{width:76px;height:auto;position:relative;z-index:1;margin-left:14px}
 .burst{position:absolute;inset:-16px;transform:scale(0);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}.burst svg{width:100%;height:100%;animation:spin 5s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .meter.full .burst{transform:scale(1)}
@@ -58,7 +58,7 @@ body:not(.started) .bib,body:not(.started) .bags{display:none}
 </style>
 <div class="hud" id="hud">
   <div class="bibw"><div class="bib" aria-label="Score"><i></i><b id="score">0</b><small>points</small></div><span class="mult" aria-label="Points times 1.25">x1.25</span></div>
-  <div class="meter" id="meter" aria-label="Shell meter"><div class="ico"><div class="burst"><svg viewBox="0 0 100 100"><polygon points="98.0,50.0 79.0,57.8 91.6,74.0 71.2,71.2 74.0,91.6 57.8,79.0 50.0,98.0 42.2,79.0 26.0,91.6 28.8,71.2 8.4,74.0 21.0,57.8 2.0,50.0 21.0,42.2 8.4,26.0 28.8,28.8 26.0,8.4 42.2,21.0 50.0,2.0 57.8,21.0 74.0,8.4 71.2,28.8 91.6,26.0 79.0,42.2" fill="#ffd23f" stroke="#141414" stroke-width="3" stroke-linejoin="round"/></svg></div><svg class="shellico" viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="10" ry="8" fill="#1f9d5c" stroke="#141414" stroke-width="2"/><path d="M12 5v16M3 11h18M6 7l3 5M18 7l-3 5" stroke="#141414" stroke-width="1.6" fill="none"/></svg></div><div class="mbar"><i id="meterFill"></i></div></div>
+  <div class="meter" id="meter" aria-label="Shell meter"><div class="ico"><div class="burst"><svg viewBox="0 0 100 100"><polygon points="98.0,50.0 79.0,57.8 91.6,74.0 71.2,71.2 74.0,91.6 57.8,79.0 50.0,98.0 42.2,79.0 26.0,91.6 28.8,71.2 8.4,74.0 21.0,57.8 2.0,50.0 21.0,42.2 8.4,26.0 28.8,28.8 26.0,8.4 42.2,21.0 50.0,2.0 57.8,21.0 74.0,8.4 71.2,28.8 91.6,26.0 79.0,42.2" fill="#ffd23f" stroke="#141414" stroke-width="3" stroke-linejoin="round"/></svg></div><img class="shellico" src="shell-icon.png" alt=""></div><div class="mbar"><i id="meterFill"></i></div></div>
   <div class="bags" id="bagBox" aria-label="Bags collected"><svg viewBox="0 0 40 40"><path d="M13 14v-3a7 7 0 0 1 14 0v3" fill="none" stroke="#141414" stroke-width="3"/><rect x="6" y="13" width="28" height="23" rx="3" fill="#1f9d5c" stroke="#141414" stroke-width="2.5"/><g fill="#fff"><rect x="10" y="17" width="5.5" height="4.5" rx="1"/><rect x="17.3" y="17" width="5.5" height="4.5" rx="1"/><rect x="24.5" y="17" width="5.5" height="4.5" rx="1"/><rect x="10" y="23.5" width="5.5" height="4.5" rx="1"/><rect x="17.3" y="23.5" width="5.5" height="4.5" rx="1"/><rect x="24.5" y="23.5" width="5.5" height="4.5" rx="1"/><rect x="10" y="30" width="5.5" height="3.5" rx="1"/><rect x="17.3" y="30" width="5.5" height="3.5" rx="1"/><rect x="24.5" y="30" width="5.5" height="3.5" rx="1"/></g></svg><span id="bags">0</span></div>
   <button class="pause" id="pauseBtn" aria-label="Pause"><span></span><span></span></button>
   <button class="mute" id="muteBtn" aria-label="Music on or off"><svg viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#141414"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
