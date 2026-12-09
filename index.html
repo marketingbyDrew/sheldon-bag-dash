@@ -134,7 +134,7 @@ body:not(.started) .bib,body:not(.started) .bags{display:none}
     <p id="overLine">Sheldon hit a snowman.</p>
     <div class="stats"><div><b id="oScore">0</b><small>points</small></div><div><b id="oBags">0</b><small>bags</small></div><div><b id="oBest">0</b><small>best</small></div></div>
     <div class="lb" id="lb" hidden>
-      <form id="nameForm" hidden><input id="nameIn" maxlength="12" placeholder="Name or initials" autocomplete="off" aria-label="Name for the leaderboard"><button class="btn sm" type="submit">Post</button></form>
+      <form id="nameForm" hidden><input id="nameIn" maxlength="12" placeholder="Name or initials" autocomplete="off" aria-label="Name for the leaderboard"><button class="btn sm" type="submit">Post</button></form><p id="lbMsg" style="margin:-4px 0 10px;font-size:14px;font-weight:700;min-height:1px"></p>
       <h3>Leaderboard</h3><ol id="lbList"><li>Loading…</li></ol>
     </div>
     <button class="btn" id="againBtn">Run again</button>
@@ -160,12 +160,14 @@ if(best) $('bestStart').textContent='Your best: '+best;
 const DB_URL='https://sheldon-bag-dash-default-rtdb.firebaseio.com'; // paste the Firebase Realtime Database URL here
 const LB=DB_URL?DB_URL.replace(/\/$/,'')+'/sheldonDash/scores':null;
 const rid=()=>Math.random().toString(36).slice(2,12);
-let myId=rid(),myName='',pending=null;try{myId=localStorage.getItem('sheldon-dash-id')||myId;localStorage.setItem('sheldon-dash-id',myId);myName=localStorage.getItem('sheldon-dash-name')||''}catch(e){}
+let myName='',myKey='',pending=null;try{myName=localStorage.getItem('sheldon-dash-name')||''}catch(e){}
+const keyOf=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,24)||'player';
 async function lbFetch(){if(!LB)return null;try{const r=await fetch(LB+'.json?orderBy=%22score%22&limitToLast=10');if(!r.ok)return null;const d=(await r.json())||{};return Object.entries(d).map(([id,v])=>({id,name:String(v.name||'?').slice(0,12),score:+v.score||0})).sort((a,b)=>b.score-a.score)}catch(e){return null}}
 function lbRender(rows){const ol=$('lbList');ol.textContent='';const msg=t=>{const li=document.createElement('li');li.textContent=t;ol.append(li)};
   if(!rows)return msg('Leaderboard is offline right now.');if(!rows.length)return msg('No scores yet. Be the first.');
-  rows.slice(0,5).forEach((r,i)=>{const li=document.createElement('li');if(r.id===myId)li.className='me';const a=document.createElement('span');a.textContent=(i+1)+'. '+r.name;const b=document.createElement('b');b.textContent=r.score;li.append(a,b);ol.append(li)})}
-async function lbPost(score,bags){try{await fetch(LB+'/'+myId+'.json',{method:'PUT',body:JSON.stringify({name:myName,score,bags,t:Date.now()})})}catch(e){}lbRender(await lbFetch())}
+  rows.slice(0,5).forEach((r,i)=>{const li=document.createElement('li');if(r.id===myKey)li.className='me';const a=document.createElement('span');a.textContent=(i+1)+'. '+r.name;const b=document.createElement('b');b.textContent=r.score;li.append(a,b);ol.append(li)})}
+async function lbPost(name,score,bags){myKey=keyOf(name);let ok=false;try{const r=await fetch(LB+'/'+myKey+'.json',{method:'PUT',body:JSON.stringify({name,score,bags,t:Date.now()})});ok=r.ok}catch(e){}
+  $('lbMsg').textContent=ok?'Posted for '+name+'.':name+' already has a higher score on the board.';lbRender(await lbFetch())}
 if(LB)lbFetch().then(r=>{if(r&&r[0])$('topLine').textContent='Top runner: '+r[0].name+', '+r[0].score});
 
 // renderer, scene, camera
@@ -444,9 +446,9 @@ function spawnRow(z){
 const player=new THREE.Group(); scene.add(player);
 const blob=new THREE.Mesh(new THREE.CircleGeometry(.4,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22,depthWrite:false}));
 blob.rotation.x=-Math.PI/2; blob.position.y=.01; scene.add(blob);
-let mixer=null, model=null, tucked=false;
+let mixer=null, model=null, tucked=false, shellFill=null;
 const spinG=new THREE.Group(), tuckG=new THREE.Group(), tuckOff=new THREE.Vector3(), shellParts=[], bodyParts=[];
-function setTuck(on){if(on===tucked||!shellParts.length)return;tucked=on;bodyParts.forEach(o=>o.visible=!on);spinG.rotation.y=0;tuckG.position.set(0,0,0);tuckG.rotation.x=on?-Math.PI/2:0;if(on){player.rotation.z=0;player.updateMatrixWorld(true);const sb=new THREE.Box3();shellParts.forEach(o=>{o.computeBoundingBox?.();sb.expandByObject(o)});const c=sb.getCenter(new THREE.Vector3());tuckG.position.set(player.position.x-c.x,player.position.y-sb.min.y,player.position.z-c.z)}if(on)beep(220,.18,'sine',.06)}
+function setTuck(on){if(on===tucked||!shellParts.length)return;tucked=on;if(shellFill)shellFill.visible=false;bodyParts.forEach(o=>o.visible=!on);spinG.rotation.y=0;tuckG.position.set(0,0,0);tuckG.rotation.x=on?-Math.PI/2:0;if(on){player.rotation.z=0;if(!shellFill){const sk=bodyParts.find(o=>o.material&&/skin/i.test(o.material.name||''));shellFill=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),M(sk&&sk.material.color?sk.material.color.getHex():0x88c86f,{roughness:.7}));spinG.add(shellFill)}shellFill.visible=false;player.updateMatrixWorld(true);const sb=new THREE.Box3();shellParts.forEach(o=>{o.computeBoundingBox?.();sb.expandByObject(o)});const c=sb.getCenter(new THREE.Vector3());tuckG.position.set(player.position.x-c.x,player.position.y-sb.min.y,player.position.z-c.z);const sz=sb.getSize(new THREE.Vector3());shellFill.position.set(0,sz.y*.45,0);shellFill.scale.set(sz.x*.4,sz.y*.38,sz.z*.4);shellFill.visible=true}if(on)beep(220,.18,'sine',.06)}
 const st=window.__st={mode:'loading',lane:0,px:0,y:0,vy:0,slide:0,speed:START_SPEED,dist:0,bags:0,t:0,nextRow:30,hintT:0};
 
 async function loadModel(){
@@ -494,6 +496,7 @@ function shellFx(){return tucked&&(st.shell||st.linger>0)}
 let lastFx=null;function meterUI(){const f=$('meterFill');f.style.width=(st.meter*100).toFixed(1)+'%';$('meter').classList.toggle('full',st.meter>.98);const fx=shellFx();if(fx!==lastFx){lastFx=fx;document.body.classList.toggle('shell',fx)}}
 function meterDenied(){const m=$('meter');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake');beep(160,.12,'square',.04)}
 function toast(msg){$('hint').textContent=msg;$('hint').style.opacity=1;st.hintT=3}
+let overT=0;
 function score(){return Math.floor(st.pts)}
 function crash(type){
   st.mode='over';document.body.classList.remove('play');beep(140,.35,'sawtooth',.08);
@@ -503,13 +506,13 @@ function crash(type){
   $('oScore').textContent=sc;$('oBags').textContent=st.bags;$('oBest').textContent=best;
   let ask=false;
   if(LB){$('lb').hidden=false;$('nameForm').hidden=true;
-    if(nb&&sc>0&&myName)lbPost(sc,st.bags);
-    else if(nb&&sc>0){pending={sc,bags:st.bags};ask=true;$('nameForm').hidden=false;lbFetch().then(lbRender)}
+    $('lbMsg').textContent='';myKey='';
+    if(sc>0){pending={sc,bags:st.bags};ask=true;$('nameForm').hidden=false;$('nameIn').value='';$('nameIn').placeholder=myName?'Name (last: '+myName+')':'Name or initials';lbFetch().then(lbRender)}
     else lbFetch().then(lbRender)}
-  setTimeout(()=>{$('overVeil').hidden=false;(ask?$('nameIn'):$('againBtn')).focus()},650);
+  clearTimeout(overT);overT=setTimeout(()=>{if(st.mode!=='over')return;$('overVeil').hidden=false;(ask?$('nameIn'):$('againBtn')).focus()},650);
 }
 function pause(on){if(on&&st.mode==='play'){st.mode='paused';$('pauseVeil').hidden=false;try{ac&&ac.suspend()}catch(e){}$('resumeBtn').focus()}else if(!on&&st.mode==='paused'){st.mode='play';$('pauseVeil').hidden=true;try{ac&&ac.resume()}catch(e){}clock.getDelta()}}
-$('nameForm').onsubmit=e=>{e.preventDefault();const n=$('nameIn').value.trim().slice(0,12);if(!n||!pending)return;myName=n;try{localStorage.setItem('sheldon-dash-name',n)}catch(e){}$('nameForm').hidden=true;lbPost(pending.sc,pending.bags);pending=null;$('againBtn').focus()};
+$('nameForm').onsubmit=e=>{e.preventDefault();const n=($('nameIn').value.trim()||myName).slice(0,12);if(!n||!pending)return;myName=n;try{localStorage.setItem('sheldon-dash-name',n)}catch(e){}$('nameForm').hidden=true;lbPost(n,pending.sc,pending.bags);pending=null;$('againBtn').focus()};
 $('startBtn').onclick=start; $('againBtn').onclick=start;
 $('pauseBtn').onclick=()=>pause(true); $('resumeBtn').onclick=()=>pause(false);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
@@ -524,14 +527,14 @@ function act(a){
 addEventListener('keydown',e=>{
   const k=e.key;
   if(intro.on&&(k===' '||k==='Enter'||k==='Escape')){e.preventDefault();endIntro();return}
-  if((k===' '||k==='Enter')&&(st.mode==='ready'||st.mode==='over')&&!['BUTTON','INPUT'].includes(document.activeElement?.tagName)){e.preventDefault();start();return}
+  if((k===' '||k==='Enter')&&(st.mode==='ready'||(st.mode==='over'&&!$('overVeil').hidden))&&!['BUTTON','INPUT'].includes(document.activeElement?.tagName)){e.preventDefault();start();return}
   if(k==='Escape'||k==='p'||k==='P'){st.mode==='paused'?pause(false):pause(true);return}
   const m={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',ArrowUp:'u',w:'u',W:'u',' ':'u',ArrowDown:'d',s:'d',S:'d'}[k];
   if(m&&st.mode==='play'){e.preventDefault();if(m==='d'){if(e.repeat)return;st.held=true;st.holdT=0}act(m)}
 });
 let sx=0,sy=0,sw=false;
-let tapT=0;renderer.domElement.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;sw=true;tapT=performance.now()});
-renderer.domElement.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))>28){const d=Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):(dy<0?'u':'d');if(d==='d'&&st.mode==='play'){st.held=true;st.holdT=0}act(d);sx=e.clientX;sy=e.clientY}});
+let tapT=0,lastDir=null;renderer.domElement.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;sw=true;lastDir=null;tapT=performance.now()});
+renderer.domElement.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))>36){const d=Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):(dy<0?'u':'d');if(d===lastDir){sx=e.clientX;sy=e.clientY;return}lastDir=d;if(d==='d'&&st.mode==='play'){st.held=true;st.holdT=0}act(d);sx=e.clientX;sy=e.clientY}});
 function releaseDown(){if(!st.held)return;st.held=false;if(st.shell){st.shell=false;st.linger=1;st.slide=Math.max(st.slide,1)}}
 addEventListener('pointerup',()=>{sw=false;releaseDown()});addEventListener('pointercancel',()=>{sw=false;releaseDown()});
 addEventListener('keyup',e=>{if(['ArrowDown','s','S'].includes(e.key))releaseDown()});
@@ -650,8 +653,8 @@ function frame(){
     // player physics
     st.vy-=28*dt; st.y=Math.max(0,st.y+st.vy*dt); if(st.y===0)st.vy=0;
     if(st.held){st.holdT+=dt;if(!st.shell&&st.holdT>.18){if(st.meter>.02)st.shell=true;else if(!st.denied){st.denied=true;meterDenied()}}}
-    if(st.shell){st.meter-=.22*dt;st.slide=Math.max(st.slide,.15);if(st.meter<=0){st.meter=0;st.shell=false;st.held=false;st.slide=.3;st.linger=0}}
-    else{st.meter=Math.max(0,st.meter-.025*dt);st.slide=Math.max(0,st.slide-dt);if(!st.held)st.denied=false}
+    if(st.shell){st.meter-=.4*dt;st.slide=Math.max(st.slide,.15);if(st.meter<=0){st.meter=0;st.shell=false;st.held=false;st.slide=.3;st.linger=0}}
+    else{st.meter=Math.max(0,st.meter-.04*dt);st.slide=Math.max(0,st.slide-dt);if(!st.held)st.denied=false}
     st.linger=Math.max(0,st.linger-dt);meterUI();
     const tx=st.lane*LANE, k=1-Math.exp(-14*dt), prev=st.px; st.px+=(tx-st.px)*k;
     // move + collide
@@ -661,7 +664,7 @@ function frame(){
       if(m.type==='fall'){const k=Math.min(1,Math.max(0,(m.z+34)/20));m.pres.position.y=12*(1-k*k);m.pres.rotation.y=(1-k)*3;m.ring.material.opacity=k>=1?0:.35+.35*Math.abs(Math.sin(st.t*8));m.ring.scale.setScalar(1+.25*(1-k))}
       if(m.dead||m.z<-2||m.z>2)continue;
       const dx=Math.abs(m.lane*LANE-st.px);
-      if(m.type==='bag'){if(dx<1&&Math.abs(m.z)<.8&&Math.abs(m.y-(st.y+.5))<1.1){m.dead=true;scene.remove(m.obj);st.bags++;st.pts+=shellFx()?31.25:25;st.meter=Math.min(1,st.meter+.12);$('bags').textContent=st.bags;const bb=$('bagBox');bb.classList.remove('pop');void bb.offsetWidth;bb.classList.add('pop');beep(880,.1,'square',.04)}continue}
+      if(m.type==='bag'){if(dx<1&&Math.abs(m.z)<.8&&Math.abs(m.y-(st.y+.5))<1.1){m.dead=true;scene.remove(m.obj);st.bags++;st.pts+=shellFx()?31.25:25;st.meter=Math.min(1,st.meter+.07);$('bags').textContent=st.bags;const bb=$('bagBox');bb.classList.remove('pop');void bb.offsetWidth;bb.classList.add('pop');beep(880,.1,'square',.04)}continue}
       if(dx>.95||Math.abs(m.z)>.45)continue;
       if(m.type==='hurdle'&&st.y>.75)continue;
       if(m.type==='fall'&&m.pres.position.y>1.6)continue;
