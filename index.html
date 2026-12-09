@@ -371,8 +371,8 @@ function f185(){const W=13,H=7.4,w=1024,k=w/W,h=Math.round(k*H),c=[0,1].map(()=>
   x.fillStyle='#f3e7c8';x.font=`bold ${Math.round(k*.3)}px Georgia,serif`;x.textBaseline='middle';x.fillText('The Cabin',w*.22,wy+wh*.35);x.font=`bold ${Math.round(k*.24)}px Georgia,serif`;x.fillText('Metropolis Mercantile',w*.78,wy+wh*.35);
   x.fillStyle='#c79a4b';for(const a of [.05,.62])x.fillRect(a*w,h-k*.55,w*.3,k*.12);
   const tx=c.map(g=>{const t=new THREE.CanvasTexture(g.canvas);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t});return {map:tx[0],glow:tx[1],H,col:'#1f2023'}}
-function park(side){const g=new THREE.Group(),lawn=new THREE.Mesh(new THREE.PlaneGeometry(6,6.3),snowMat);lawn.rotation.x=-Math.PI/2;lawn.position.set(0,.2,0);g.add(lawn);
-  g.add(part(CYL,M(0xd9dde2,{metalness:.5}),.06,7,.06,-side*1,3.5,0));const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.7),new THREE.MeshStandardMaterial({side:THREE.DoubleSide,map:flagTex()}));fl.position.set(-side*1,6.4,.72);fl.rotation.y=Math.PI/2;g.add(fl);
+function park(side,nf){const g=new THREE.Group(),lawn=new THREE.Mesh(new THREE.PlaneGeometry(6,6.3),snowMat);lawn.rotation.x=-Math.PI/2;lawn.position.set(0,.2,0);g.add(lawn);
+  g.add(part(CYL,M(0xd9dde2,{metalness:.5}),.06,7,.06,-side*1,3.5,0));const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.7),new THREE.MeshStandardMaterial({side:THREE.DoubleSide,map:flagTex()}));fl.position.set(-side*1,6.4,.72);fl.rotation.y=Math.PI/2;g.add(fl);if(nf){g.children[1].visible=fl.visible=false}
   const t=pine();t.g.position.set(side*1.2,0,-1.6);t.g.scale.setScalar(1.3);g.add(t.g);g.add(part(BOX,M(0x6b4a2b),.4,.08,1.6,-side*2,.6,1.8));g.position.x=side*11.5;return g}
 // Main St South from Drew's photos, Dec 2026. Run starts at the church by Water St and heads north.
 // LEFT (x<0) = west side (MARC side), RIGHT (x>0) = east side. Each list runs south to north.
@@ -382,7 +382,7 @@ const WEST=[
   shop(2,'#a0472f','brick',0,'Nutmeg',null,'#8f8a80'),shop(2,'#a0472f','brick',0,'',0x3fb0a8,'#8f8a80'),
   shop(2,'#8f8a80','stone',0,'Sushi',0x7a1f24),shop(2,'#b59a72','stone',0,'Brad Jones Karate',null),
   {t:'house',col:'#e9e0c9',k:'siding',sign:'Charles E. Boyd Insurance'},shop(2,'#2a2b2f','paint',0,'The Lounge',0x5b2a8a),
-  shop(2,'#8c3a2c','brick',0,'The George Brewing Co.',null),shop(2,'#8c3a2c','brick',0,'Bene Bene',0x7a1f24),shop(2,'#8c3a2c','brick',0,'Ultimate Fades',null),
+  shop(2,'#8c3a2c','brick',0,'The George Brewing Co.',null),shop(2,'#8c3a2c','brick',0,'Bene Bene',0x7a1f24),shop(2,'#8c3a2c','brick',0,'Ultimate Fades',null),shop(2,'#b59a72','brick',0,'',null),shop(2,'#3a3c40','paint',0,'',null),
   {t:'street',name:'Timothy St'},
   shop(3,'#a5452f','brick',0,"Tommy's Toys & Treasures",null),shop(2,'#eef0f2','siding',0,'Omatsu Eats',null),shop(2,'#ece6d6','paint',0,'Life is Good',null),
   shop(2,'#e8e2d2','paint',1,'Hempen Jewellers',null,'#5f6b64'),shop(2,'#8e9aa6','paint',1,'Main Street Tattoo',null,'#5f6b64'),shop(2,'#9ba5ae','paint',1,'La Palma',null),
@@ -393,10 +393,11 @@ const WEST=[
   {t:'tower'},{t:'street',name:'Park Ave'},
   {t:'stonechurch',col:'#e4dccb'},{t:'house',col:'#9c4a35',k:'brick'},shop(3,'#e3ddcf','paint',0,'Mainstreet',null,'#8f8a80'),{t:'street',name:'Millard Ave'}];
 const EAST=[
+  {t:'park',nf:1},{t:'park'},{t:'street',name:'Water St'},
   shop(2,'#cfd0cc','paint',0,'PinPoint Health',0x24406e),shop(2,'#9aa0a6','siding',0,'',null),shop(2,'#b8836a','brick',0,'Sparkle Hair',null,'#e7d2d6'),
   shop(2,'#3a3c40','paint',0,'',null),shop(1,'#e2cf9e','brick',0,'Ghost Taco',null),shop(1,'#eceae4','paint',0,'',0xdcdde6),
   shop(2,'#2a2b2f','paint',0,'Unito Kitchen & Bar',null),shop(2,'#b56a5e','brick',0,'Time Square Convenience',0x1c1d20),shop(2,'#9c4a35','brick',0,'',0x55595e,'#8f8a80'),
-  shop(2,'#8f8a80','stone',0,'',null),shop(1,'#e8b4bf','paint',0,'',null),shop(3,'#c9ccd1','siding',1,'La Gabbia',null),shop(2,'#9c4a35','brick',1,'BikeSports',null,'#d6cdb8'),shop(2,'#3a3c40','paint',0,'',null),
+  shop(2,'#8f8a80','stone',0,'',null),shop(1,'#e8b4bf','paint',0,'',null),shop(3,'#c9ccd1','siding',1,'La Gabbia',null),shop(2,'#9c4a35','brick',1,'BikeSports',null,'#d6cdb8'),
   {t:'street',name:'Timothy St'},
   shop(1,'#cfd0cc','paint',0,'The Hair Company Salon',null),shop(3,'#ecd99a','brick',1,'Dana Beauty Salon',null),shop(2,'#9c4a35','brick',1,"Maids' Cottage",null),
   shop(2,'#a9adb3','siding',0,'',null,'#eceae4'),shop(2,'#a9adb3','siding',0,'Fine Jewellery',0x24406e),shop(2,'#5a2a2e','paint',0,'',null),
@@ -414,7 +415,7 @@ const streetSlots=list=>{let sl=0;const r=new Set();for(const b of list){if(b.t=
 for(const sl of SS['-1'])if(SS['1'].has(sl))crossZ.push(14-3.25-sl*6.5);
 for(const [s,list] of [[-1,WEST],[1,EAST]]){let slot=0;
   for(const b of list){if(slot>=SLOTS)break;const n=wide(b.t)?2:1,z=14-3.25-slot*6.5-(n-1)*3.25;if(b.t!=='street')place(edge(s,n*6.5),z);
-    const o=b.t==='shop'?building(s,b.f,b.awn):b.t==='house'?house(s,b.col,b.k,b.sign):b.t==='tower'?clockTower(s):b.t==='marc'?marcStore(s):b.t==='stonechurch'?stoneChurch(s,b.col):b.t==='spire'?spireChurch(s,b.col):b.t==='wide'?wideShop(s,b.f):b.t==='park'?park(s):sideStreet(s,b.name,SS[-s].has(slot));
+    const o=b.t==='shop'?building(s,b.f,b.awn):b.t==='house'?house(s,b.col,b.k,b.sign):b.t==='tower'?clockTower(s):b.t==='marc'?marcStore(s):b.t==='stonechurch'?stoneChurch(s,b.col):b.t==='spire'?spireChurch(s,b.col):b.t==='wide'?wideShop(s,b.f):b.t==='park'?park(s,b.nf):sideStreet(s,b.name,SS[-s].has(slot));
     place(o,z);slot+=n}
   while(slot<SLOTS){const z=14-3.25-slot*6.5;place(edge(s,6.5),z);place(building(s,facade(2,STYLES[slot%STYLES.length],''),null),z);slot++}}
 
