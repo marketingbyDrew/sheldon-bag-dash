@@ -551,6 +551,9 @@ async function startMusic(){
   musicGain=ac.createGain();musicGain.gain.value=musicOn?MUSIC_VOL:0;musicGain.connect(ac.destination);
   const s=ac.createBufferSource();s.buffer=musicBuf;s.loop=true;s.loopStart=LOOP_A;s.loopEnd=Math.min(LOOP_B,musicBuf.duration);s.connect(musicGain);s.start();musicSrc=s;
 }
+// splash autoplay: try right away; if the browser blocks it, the first tap or key anywhere starts it
+function autoMusic(){try{ac=ac||new AudioContext();if(ac.state!=='running')ac.resume().catch(()=>{});startMusic()}catch(e){}if(ac&&ac.state==='running')['pointerdown','touchend','keydown'].forEach(e=>removeEventListener(e,autoMusic,true))}
+['pointerdown','touchend','keydown'].forEach(e=>addEventListener(e,autoMusic,true));autoMusic();
 function setMusic(on){musicOn=on;try{localStorage.setItem('sheldon-dash-music',on?'on':'off')}catch(e){}$('muteBtn').classList.toggle('off',!on);
   if(musicGain)musicGain.gain.setTargetAtTime(on?MUSIC_VOL:0,ac.currentTime,.15);else if(on)startMusic()}
 $('muteBtn').classList.toggle('off',!musicOn);$('muteBtn').onclick=()=>setMusic(!musicOn);
