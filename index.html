@@ -35,7 +35,7 @@ canvas{display:block;touch-action:none}
 body.shell .mult{transform:scale(1)}
 .meter{position:absolute;left:16px;top:150px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .meter .ico{position:relative;width:64px;height:52px;display:grid;place-items:center}
-.shellico{width:76px;height:auto;position:relative;z-index:1;margin-left:14px}
+.shellico{width:76px;height:auto;position:relative;z-index:1;transform:translateX(-10px)}
 .burst{position:absolute;inset:-16px;transform:scale(0);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}.burst svg{width:100%;height:100%;animation:spin 5s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .meter.full .burst{transform:scale(1)}
