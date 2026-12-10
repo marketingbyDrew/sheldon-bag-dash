@@ -168,6 +168,7 @@ body:not(.started) .bib,body:not(.started) .bags{display:none}
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 {
 const $=id=>document.getElementById(id);
 const LANE=2.2, SKY=0x8f8fb8, START_SPEED=14, MAX_SPEED=34;
@@ -189,7 +190,7 @@ if(LB)lbFetch().then(r=>{if(r&&r[0])$('topLine').textContent='Top runner: '+r[0]
 
 // renderer, scene, camera
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+renderer.setPixelRatio(Math.min(1.5,devicePixelRatio));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 document.body.prepend(renderer.domElement);
@@ -460,6 +461,20 @@ function pine(){const g=new THREE.Group();g.add(part(CYL,M(0x6b4a2b),.12,.6,.12,
   for(let i=0;i<9;i++){const a=i*1.9,r=.78-i*.07;const b=new THREE.Mesh(bulbGeo,bulbMats[i%4]);b.position.set(Math.cos(a)*r,.8+i*.22,Math.sin(a)*r);g.add(b)}g.add(part(SPH,goldM,.12,.12,.12,0,2.55,0));return {g,arm:null,k:0}}
 const CROWD=[santa,reindeer,elf,gingerbread,pine,elf,reindeer,gingerbread];
 for(const s of [-1,1])for(let i=0;i<28;i++){const c=CROWD[(i*3+(s>0?2:0))%CROWD.length]();c.g.position.x=s*(6.4+Math.random()*.9);c.g.rotation.y=s<0?.9:-.9;c.ph=Math.random()*6;c.side=s;let cz=14-5-i*SPAN/28;for(const sl of SS[s]){const sz=10.75-sl*6.5;if(Math.abs(cz-sz)<3.6)cz=sz+(cz>sz?3.6:-3.6)}place(c.g,cz);cheer.push(c)}
+// perf: bake each static scenery group into one mesh per material (thousands of draw calls down to hundreds)
+function bake(root,keep){root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),B=new Map(),m=new THREE.Matrix4();
+  (function walk(o){if(keep.has(o))return;if(o!==root&&!o.visible){B.set('x'+o.id,{hide:[o]});return}
+    if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!Array.isArray(o.material)){
+      let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
+      for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);
+      if(!g.attributes.normal)g.computeVertexNormals();if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));
+      m.multiplyMatrices(inv,o.matrixWorld);g.applyMatrix4(m);
+      if(m.determinant()<0)for(const a of Object.values(g.attributes)){const s=a.itemSize,A=a.array;for(let i=0;i<a.count;i+=3)for(let j=0;j<s;j++){const t=A[(i+1)*s+j];A[(i+1)*s+j]=A[(i+2)*s+j];A[(i+2)*s+j]=t}}
+      const k=o.material.uuid+'|'+o.renderOrder;if(!B.has(k))B.set(k,{mat:o.material,ro:o.renderOrder,geos:[],src:[]});const b=B.get(k);b.geos.push(g);b.src.push(o)}
+    for(const c of [...o.children])walk(c)})(root);
+  for(const b of B.values()){if(b.hide){b.hide[0].parent.remove(b.hide[0]);continue}if(b.geos.length<2)continue;const mg=mergeGeometries(b.geos);if(!mg)continue;
+    for(const o of b.src)o.parent.remove(o);const mm=new THREE.Mesh(mg,b.mat);mm.renderOrder=b.ro;root.add(mm)}}
+{const keep=new Set();for(const c of cheer)if(c.arm)keep.add(c.arm);for(const o of scenery)bake(o,keep)}
 // snowfall
 const SN=1500,snowGeo=new THREE.BufferGeometry(),sp=new Float32Array(SN*3);
 for(let i=0;i<SN;i++){sp[i*3]=(Math.random()-.5)*40;sp[i*3+1]=Math.random()*14;sp[i*3+2]=-Math.random()*90+10}
@@ -715,9 +730,12 @@ function speedLines(dt,on){
 
 // loop
 let now=0;const clock=new THREE.Clock(), camT=new THREE.Vector3();
+let prNow=Math.min(1.5,devicePixelRatio),ftAvg=1/60,ftT=0;
 function frame(){
   requestAnimationFrame(frame);
-  const dt=Math.min(clock.getDelta(),.05), playing=st.mode==='play';
+  const raw=clock.getDelta(),dt=Math.min(raw,.05), playing=st.mode==='play';
+  // auto quality: if frames run slow, render fewer pixels until it's smooth again
+  if(raw<.25&&!document.hidden){ftAvg+=(raw-ftAvg)*.05;ftT+=raw;if(ftT>2){ftT=0;if(ftAvg>1/45&&prNow>.75){prNow=Math.max(.75,prNow-.25);renderer.setPixelRatio(prNow);resize()}}}
   if(playing){
     st.t+=dt; st.base=st.t<50?Math.min(MAX_SPEED,START_SPEED+st.t*.4):MAX_SPEED+Math.min(8,(st.t-50)*.06);
     st.boost+=((shellFx()?1.5:1)-st.boost)*(1-Math.exp(-4*dt)); st.speed=st.base*st.boost;
