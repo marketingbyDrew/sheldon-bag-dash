@@ -208,7 +208,7 @@ const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
 scene.add(new THREE.HemisphereLight(0xdfe6ff,0x6a6480,1.25));
 const sun=new THREE.DirectionalLight(0xffe2b8,1.2); sun.position.set(-5,12,8); scene.add(sun);
-const camera=new THREE.PerspectiveCamera(55,1,0.1,200);
+const camera=new THREE.PerspectiveCamera(55,1,0.3,200);
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.fov=w<h?72:55;camera.updateProjectionMatrix()}
 addEventListener('resize',resize); resize();
 
@@ -284,9 +284,9 @@ function clockTower(side){
   const tx=-side*1.6,tz=2;g.add(part(BOX,brick,2.8,15,2.8,tx,7.5,tz),part(BOX,stone,3,.35,3,tx,10.9,tz),part(BOX,stone,3.1,.5,3.1,tx,15.1,tz));
   for(const [qx,qz] of [[-1,-1],[1,-1],[-1,1],[1,1]])g.add(part(BOX,stone,.3,15,.3,tx+qx*1.3,7.5,tz+qz*1.3));
   const roof=new THREE.Mesh(new THREE.ConeGeometry(2.3,3.4,4),slate);roof.position.set(tx,17,tz);roof.rotation.y=Math.PI/4;g.add(roof);g.add(part(CYL,ink,.04,1,.04,tx,19.1,tz));
-  const fc=new THREE.Mesh(new THREE.CircleGeometry(.95,32),new THREE.MeshStandardMaterial({map:clockTex,emissiveMap:clockGlow,emissive:0xffffff,emissiveIntensity:.6}));
-  fc.position.set(tx-side*1.42,13,tz);fc.rotation.y=-side*Math.PI/2;g.add(fc);
-  const fc2=fc.clone();fc2.position.set(tx,13,tz+1.42);fc2.rotation.y=0;g.add(fc2);
+  const fc=new THREE.Mesh(new THREE.CircleGeometry(.95,32),new THREE.MeshStandardMaterial({map:clockTex,emissiveMap:clockGlow,emissive:0xffffff,emissiveIntensity:.6,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+  fc.position.set(tx-side*1.48,13,tz);fc.rotation.y=-side*Math.PI/2;g.add(fc);
+  const fc2=fc.clone();fc2.position.set(tx,13,tz+1.48);fc2.rotation.y=0;g.add(fc2);
   const wr=new THREE.Mesh(new THREE.TorusGeometry(.55,.14,8,20),hollyM);wr.position.set(tx-side*1.45,9.4,tz);wr.rotation.y=Math.PI/2;g.add(wr,part(SPH,redM,.12,.12,.12,tx-side*1.5,8.95,tz));
   return g;
 }
@@ -358,7 +358,7 @@ function spireChurch(side,col='#d9d4c7'){const g=new THREE.Group(),stone=M(col),
   const tx=-side*2.2;g.add(part(BOX,stone,3,13,3,tx,6.5,0),part(BOX,M(0xf4f1ea),3.2,.35,3.2,tx,13.1,0),part(BOX,stone,2.2,3,2.2,tx,14.8,0),part(CONE,M(0x8f949a),1.7,9,1.7,tx,20.8,0),part(BOX,M(0x2c3655),.1,2.4,1.2,tx-side*1.52,9,0),part(BOX,M(0x2c3655),.1,1.4,.9,tx-side*1.12,15,0));
   g.add(part(BOX,M(0xd4af37,{metalness:.5}),.12,1.2,.12,tx,25.8,0),part(BOX,M(0xd4af37,{metalness:.5}),.12,.12,.7,tx,25.95,0));
   const wr=new THREE.Mesh(new THREE.TorusGeometry(.6,.15,8,20),hollyM);wr.position.set(tx-side*1.55,11.3,0);wr.rotation.y=Math.PI/2;g.add(wr);g.position.x=side*11.5;return g}
-const curbM=M(0xb9bec6),lineW=M(0xf2f2f2),lineY=M(0xf0c419),geoCache={};
+const curbM=M(0xb9bec6),lineW=M(0xf2f2f2,{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),lineY=M(0xf0c419,{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),geoCache={};
 function edge(s,len){const g=new THREE.Group(),k='e'+len;geoCache[k]=geoCache[k]||[new THREE.BoxGeometry(.25,.16,len),new THREE.CapsuleGeometry(.45,len-.6,4,10)];
   const c=new THREE.Mesh(geoCache[k][0],curbM);c.position.set(s*5.05,.08,0);const b=new THREE.Mesh(geoCache[k][1],snowMat);b.rotation.x=Math.PI/2;b.scale.set(1,1,.7);b.position.set(s*4.8,.02,0);g.add(c,b);return g}
 function signal(x,face){const g=new THREE.Group(),dir=-Math.sign(x);g.add(part(CYL,ink,.09,5.2,.09,x,2.6,0),part(BOX,ink,2.9,.12,.12,x+dir*1.45,5.1,0));
