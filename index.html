@@ -71,8 +71,12 @@ body:not(.started) .bib,body:not(.started) .bags{display:none}
 .card{width:min(380px,100%);max-height:calc(100dvh - 40px);overflow-y:auto;background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:7px 7px 0 var(--ink);padding:22px 22px 24px;text-align:center}
 .card img{width:min(230px,70%);display:block;margin:-6px auto 8px}
 .card h1,.card h2{font:34px/1.05 "Archivo Black",sans-serif;margin:0 0 10px;text-wrap:balance}
-.card p{margin:0 0 14px}
-.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;text-align:left;font-size:14px;margin:0 auto 18px;width:fit-content}
+.card p{margin:0 0 14px;text-wrap:balance}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px}
+.keys span{display:flex;align-items:center;gap:6px;line-height:1.1;border:2px solid var(--ink);border-radius:10px;padding:5px 8px;font:700 14px Archivo,sans-serif;text-align:left;background:#f7faf5}
+.card .tip{font-size:12.5px;line-height:1.35;opacity:.8;margin:0 0 12px}
+@media (max-height:760px){.card{padding:16px 16px 18px}.card img{width:auto;max-width:60%;max-height:20vh;margin:-4px auto 4px}.card h1{font-size:clamp(22px,4.2vh,30px);margin-bottom:6px}.card>p{margin-bottom:10px;font-size:14px}}
+@media (max-height:520px){#startVeil .card img{display:none}#startVeil .card{width:min(460px,100%)}}
 .keys kbd{font:700 13px Archivo,sans-serif;border:2px solid var(--ink);border-radius:6px;padding:1px 7px;background:#f1f6ee;white-space:nowrap}
 .btn{font:20px/1 "Archivo Black",sans-serif;color:var(--ink);background:var(--g);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:15px 26px;min-height:54px;cursor:pointer;width:100%}
 .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
@@ -100,8 +104,8 @@ body:not(.started) .bib,body:not(.started) .bags{display:none}
 #splash{position:fixed;inset:0;z-index:7;overflow:hidden;background:#0d1226 url(splash-bg.jpg) center 50%/cover no-repeat;color:#fff}
 #splash::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(5,8,22,.55) 100%);pointer-events:none}
 #spLines{position:absolute;inset:0;width:100%;height:100%;z-index:1}
-.spLogo{position:absolute;z-index:4;left:50%;top:3vh;width:min(86vw,68vh);transform:translateX(-50%);transform-origin:50% 60%;animation:spPulse 1.4s ease-in-out infinite;filter:drop-shadow(0 6px 0 rgba(10,30,15,.55)) drop-shadow(0 0 18px rgba(255,214,90,.35))}
-.spShel{position:absolute;z-index:3;left:50%;bottom:-3vh;height:min(64vh,118vw);transform:translateX(-50%);transform-origin:50% 100%;animation:spRun .36s ease-in-out infinite alternate}
+.spLogo{position:absolute;z-index:4;left:0;right:0;margin:0 auto;top:3vh;width:min(86vw,68vh);transform-origin:50% 60%;animation:spPulse 1.4s ease-in-out infinite;filter:drop-shadow(0 6px 0 rgba(10,30,15,.55)) drop-shadow(0 0 18px rgba(255,214,90,.35))}
+.spShel{position:absolute;z-index:3;left:0;right:0;margin:0 auto;bottom:-3vh;height:min(64vh,118vw);width:auto;aspect-ratio:620/828;transform-origin:50% 100%;animation:spRun .36s ease-in-out infinite alternate}
 .spCta{position:absolute;z-index:5;left:50%;bottom:max(4vh,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px}
 #playBtn{font:clamp(24px,3.4vh,34px)/1 "Archivo Black",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#1d3a12;background:linear-gradient(180deg,#ffe58a,#f3b723 55%,#d99417);border:4px solid #141414;border-radius:999px;box-shadow:0 6px 0 #141414,0 0 0 6px rgba(255,214,90,.35);padding:18px 64px;cursor:pointer;animation:spBtn 1.4s ease-in-out infinite}
 #playBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #141414}
@@ -110,8 +114,8 @@ body:not(.started) .bib,body:not(.started) .bags{display:none}
 .spBag{position:absolute;z-index:2;width:min(var(--s),calc(var(--s)*1.6*100vw/100vh));transform:translate(-50%,0);animation:spBob var(--t) ease-in-out var(--d) infinite;filter:drop-shadow(0 0 calc(var(--s)*.18) rgba(90,255,150,.55))}
 .spBag svg{display:block;width:100%;height:auto}
 @keyframes spBob{0%,100%{transform:translate(-50%,0) rotate(-6deg)}50%{transform:translate(-50%,calc(var(--s)*-.28)) rotate(5deg)}}
-@keyframes spPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.045)}}
-@keyframes spRun{from{transform:translateX(-50%) translateY(0) rotate(-1.5deg) scale(1)}to{transform:translateX(-50%) translateY(-1.6vh) rotate(1.5deg) scale(1.025)}}
+@keyframes spPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes spRun{from{transform:translateY(0) rotate(-1.5deg) scale(1)}to{transform:translateY(-1.6vh) rotate(1.5deg) scale(1.025)}}
 @keyframes spBtn{0%,100%{box-shadow:0 6px 0 #141414,0 0 0 6px rgba(255,214,90,.3)}50%{box-shadow:0 6px 0 #141414,0 0 0 14px rgba(255,214,90,0)}}
 @media (max-aspect-ratio:3/5){.spLogo{top:7vh}}
 @media (prefers-reduced-motion:reduce){.spLogo,.spShel,#playBtn,.spBag{animation:none}}
@@ -138,11 +142,10 @@ body:not(.started) .bib,body:not(.started) .bags{display:none}
     <h1>Sheldon's Bag Dash</h1>
     <p>Grab every bag on Main Street. Don't trip.</p>
     <div class="keys">
-      <span><kbd>Swipe</kbd> <kbd>← →</kbd></span><span>Switch lanes, dodge snowmen and presents</span>
-      <span><kbd>Swipe up</kbd> <kbd>↑</kbd></span><span>Jump the hurdles</span>
-      <span><kbd>Swipe down</kbd> <kbd>↓</kbd></span><span>Quick duck under banners</span>
-      <span><kbd>Hold ↓</kbd> <kbd>Hold swipe</kbd></span><span>Shell ride: 50% faster, x1.25 points. Fill the shell meter with bags to unlock it</span>
+      <span><kbd>← →</kbd>Dodge</span><span><kbd>↑</kbd>Jump</span>
+      <span><kbd>↓</kbd>Duck</span><span><kbd>Hold ↓</kbd>Dash</span>
     </div>
+    <p class="tip">Swipe or use arrow keys. Bags fill the shell meter, then hold down to dash: faster, x1.25 points.</p>
     <div class="bar" id="bar"><i id="barFill"></i></div>
     <button class="btn" id="startBtn" disabled>Loading Sheldon…</button>
     <div class="best" id="bestStart"></div>
