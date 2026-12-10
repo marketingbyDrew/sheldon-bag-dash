@@ -279,9 +279,10 @@ function building(side,f,awn){
   const mats=Array(6).fill(wallM); mats[side<0?0:1]=fm;
   const b=new THREE.Mesh(new THREE.BoxGeometry(6,f.H,6.5),mats); b.position.y=f.H/2; g.add(b);
   g.add(part(BOX,M(0x26272a),6.35,.35,6.6,0,f.H-.25,0), part(BOX,snowMat,6.3,.38,6.7,0,f.H+.16,0),part(BOX,snowMat,.5,.22,6.6,-side*3.15,f.H-.02,0));
-  if(!f.tower&&awn===ujAwn){const cm=M(0xf2efe6);g.add(part(BOX,cm,1.6,.12,5.6,-side*3.8,2.6,0),part(BOX,snowMat,1.6,.14,5.6,-side*3.8,2.73,0));
-    const v=new THREE.Mesh(new THREE.PlaneGeometry(5.6,.6),ujFront);v.position.set(-side*4.62,2.36,0);v.rotation.y=-side*Math.PI/2;g.add(v);
-    for(const z of [-2.6,2.6])g.add(part(CYL,cm,.07,2.6,.07,-side*4.5,1.3,z))}
+  if(!f.tower&&awn===ujAwn){const lb=M(0x5ab4ec),cg=new THREE.Group();cg.position.set(-side*3,3.4,0);cg.rotation.z=side*-.5;
+    cg.add(part(BOX,lb,1.7,.12,5.6,-side*.85,0,0),part(BOX,lb,.08,.5,5.6,-side*1.7,-.2,0));
+    const top=new THREE.Mesh(new THREE.PlaneGeometry(5.4,1.55),ujTop);top.rotation.set(-Math.PI/2,0,Math.PI/2);top.position.set(-side*.85,.065,0);const bot=top.clone();bot.rotation.set(Math.PI/2,0,Math.PI/2);bot.position.y=-.065;cg.add(top,bot);g.add(cg);
+    for(const z of [-2.6,2.6])g.add(part(CYL,lb,.07,2.5,.07,-side*4.45,1.25,z))}
   else if(!f.tower&&awn!==null){const aw=part(BOX,awn&&awn.isMaterial?awn:M(awn??AWN[Math.floor(Math.random()*AWN.length)]),1.3,.07,5.2,-side*3.6,2.5,0,0,side*-.3);g.add(aw,part(BOX,snowMat,1.2,.05,5,-side*3.6,2.56,0,0,side*-.3))}
   g.position.x=side*11.5; return g;
 }
@@ -351,7 +352,9 @@ function marcStore(side){
 // Main St South, Davis Dr to Water St, in order, from Street View. Right side (x>0) = west side, left = east side.
 const ujAwn=new THREE.MeshStandardMaterial({roughness:.8,map:canvasTex(192,32,(x,w,h)=>{x.fillStyle='#1d8fe0';x.fillRect(0,0,w,h);const u=w/3,X0=u;x.fillStyle='#012169';x.fillRect(X0,0,u,h);
   x.save();x.beginPath();x.rect(X0,0,u,h);x.clip();x.strokeStyle='#fff';x.lineWidth=7;x.beginPath();x.moveTo(X0,0);x.lineTo(X0+u,h);x.moveTo(X0+u,0);x.lineTo(X0,h);x.stroke();x.strokeStyle='#c8102e';x.lineWidth=2.5;x.stroke();
-  x.fillStyle='#fff';x.fillRect(X0+u/2-6,0,12,h);x.fillRect(X0,h/2-6,u,12);x.fillStyle='#c8102e';x.fillRect(X0+u/2-3.5,0,7,h);x.fillRect(X0,h/2-3.5,u,7);x.restore();x.fillStyle='rgba(255,255,255,.35)';x.fillRect(u-2,0,3,h);x.fillRect(2*u-1,0,3,h)})});const ujFront=new THREE.MeshBasicMaterial({map:ujAwn.map.clone(),side:THREE.DoubleSide});ujFront.map.needsUpdate=true;ujAwn.map.center.set(.5,.5);ujAwn.map.rotation=Math.PI/2;ujAwn.emissiveMap=ujAwn.map;ujAwn.emissive.set(0xffffff);ujAwn.emissiveIntensity=.45;
+  x.fillStyle='#fff';x.fillRect(X0+u/2-6,0,12,h);x.fillRect(X0,h/2-6,u,12);x.fillStyle='#c8102e';x.fillRect(X0+u/2-3.5,0,7,h);x.fillRect(X0,h/2-3.5,u,7);x.restore();x.fillStyle='rgba(255,255,255,.35)';x.fillRect(u-2,0,3,h);x.fillRect(2*u-1,0,3,h)})});const ujTop=new THREE.MeshStandardMaterial({roughness:.7,emissive:0xffffff,emissiveIntensity:.35,map:canvasTex(240,120,(x,w,h)=>{x.fillStyle='#012169';x.fillRect(0,0,w,h);x.strokeStyle='#fff';x.lineWidth=24;x.beginPath();x.moveTo(0,0);x.lineTo(w,h);x.moveTo(w,0);x.lineTo(0,h);x.stroke();
+  x.strokeStyle='#c8102e';x.lineWidth=8;x.stroke();x.fillStyle='#fff';x.fillRect(w/2-20,0,40,h);x.fillRect(0,h/2-20,w,40);x.fillStyle='#c8102e';x.fillRect(w/2-12,0,24,h);x.fillRect(0,h/2-12,w,24)})});ujTop.emissiveMap=ujTop.map;
+ujAwn.map.center.set(.5,.5);ujAwn.map.rotation=Math.PI/2;ujAwn.emissiveMap=ujAwn.map;ujAwn.emissive.set(0xffffff);ujAwn.emissiveIntensity=.45;
 const stripeAwn=new THREE.MeshStandardMaterial({map:canvasTex(64,16,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#f2efe6':'#1f6f4a';x.fillRect(i*8,0,8,h)}}),roughness:.8});
 function gableRoof(g,side,H,depth,mat,rise){const run=depth/2,th=Math.atan2(rise,run),L=Math.hypot(run,rise)+.25;
   for(const s of [-1,1]){g.add(part(BOX,mat,6.4,.18,L,0,H+rise/2,s*run/2,s*th,0),part(BOX,snowMat,6.2,.12,L-.1,0,H+rise/2+.14,s*run/2,s*th,0))}
