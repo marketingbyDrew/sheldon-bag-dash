@@ -685,8 +685,21 @@ addEventListener('keydown',e=>{
   if(m&&st.mode==='play'){e.preventDefault();if(m==='d'){if(e.repeat)return;st.held=true;st.holdT=0}act(m)}
 });
 let sx=0,sy=0,sw=false;
-let tapT=0,lastDir=null;renderer.domElement.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;sw=true;lastDir=null;tapT=performance.now()});
-renderer.domElement.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))>36){const d=Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):(dy<0?'u':'d');if(d===lastDir){sx=e.clientX;sy=e.clientY;return}lastDir=d;if(d==='d'&&st.mode==='play'){st.held=true;st.holdT=0}act(d);sx=e.clientX;sy=e.clientY}});
+// swipe engine: a swipe has to be quick and clean (44px within ~220ms, mostly along one axis),
+// and fires one move only. The next move needs the finger to pause or reverse, so a long drag
+// while holding shell dash can't skip two lanes at once.
+let tapT=0,SW=[],armed=true,lockDir=null,ext=null;const SWIPE=44,WIN=220,PAUSE=120;
+renderer.domElement.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;sw=true;tapT=performance.now();SW=[{x:sx,y:sy,t:tapT}];armed=true;lockDir=null});
+renderer.domElement.addEventListener('pointermove',e=>{if(!sw)return;const t=performance.now(),x=e.clientX,y=e.clientY,gap=SW.length?t-SW[SW.length-1].t:0;SW.push({x,y,t});while(SW.length>2&&t-SW[0].t>WIN)SW.shift();
+  if(!armed){const hz=lockDir==='l'||lockDir==='r',v=hz?x:y,sg=(lockDir==='l'||lockDir==='u')?-1:1;
+    if((v-ext)*sg>0)ext=v;                                                     // still travelling the same way
+    const recent=SW.filter(p=>t-p.t<=PAUSE),still=recent.length>1&&recent.every(p=>Math.hypot(p.x-x,p.y-y)<6)&&t-recent[0].t>=PAUSE*.8;
+    if((ext-v)*sg>=14||still||gap>=PAUSE){armed=true;SW=[{x,y,t}]}return}
+  const o=SW[0],dx=x-o.x,dy=y-o.y,ax=Math.abs(dx),ay=Math.abs(dy);let d=null;
+  if(ax>=SWIPE&&ax>=ay*1.7)d=dx<0?'l':'r';else if(ay>=SWIPE&&ay>=ax*1.7)d=dy<0?'u':'d';if(!d)return;
+  if(d==='d'&&st.held)d=null;                                                  // already holding: ignore extra down swipes
+  if(d){if(d==='d'&&st.mode==='play'){st.held=true;st.holdT=0}act(d)}
+  armed=false;lockDir=d||'d';ext=(lockDir==='l'||lockDir==='r')?x:y;SW=[{x,y,t}]});
 function releaseDown(){if(!st.held)return;st.held=false;if(st.shell){st.shell=false;st.charged=false;st.linger=1;st.slide=Math.max(st.slide,1)}}
 addEventListener('pointerup',()=>{sw=false;releaseDown()});addEventListener('pointercancel',()=>{sw=false;releaseDown()});
 addEventListener('keyup',e=>{if(['ArrowDown','s','S'].includes(e.key))releaseDown()});
