@@ -420,7 +420,9 @@ function sideStreet(side,name,cross){const g=new THREE.Group(),X=v=>side*v,Y=.18
   if(cross&&side<0){const box=new THREE.Mesh(new THREE.PlaneGeometry(10,5.6),roadBoxM);box.rotation.x=-Math.PI/2;box.position.y=.006;g.add(box);for(const z of [-3.7,3.7])for(let i=0;i<12;i++)g.add(part(BOX,lineW,.42,.02,1.6,-4.4+i*.8,.014,z));
     g.add(signal(-5.6,1,name),signal(5.6,1,name));const pz=g.children.length;g.children[pz-2].position.z=-3.1;g.children[pz-1].position.z=-3.1}
   return g}
-const shop=(floors,b,k,a,sign,awn,sf,o={})=>({t:'shop',f:facade(floors,{b,k,a,sf,...o},sign),awn});
+// only storefronts that really have an awning get one (from the street photos)
+const AWNINGS={'La Palma':0xb0302b,'Books Records Art Music':'stripe',"Tommy's Toys & Treasures":0x1c1d20,'Time Square Convenience':0x1c1d20,'Life is Good':0x24406e,'Shortliffe Hinds Law':0x3a6fb0,'Made in Mexico':0x7a1f24,'Nutmeg':0x3fb0a8};
+const shop=(floors,b,k,a,sign,awn,sf,o={})=>({t:'shop',f:facade(floors,{b,k,a,sf,...o},sign),awn:awn===ujAwn?awn:(sign in AWNINGS?(AWNINGS[sign]==='stripe'?(awn||null):AWNINGS[sign]):null)});
 function flagTex(){return canvasTex(128,64,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#d52b1e';x.fillRect(0,0,32,h);x.fillRect(96,0,32,h);x.beginPath();const P=[[0,-24],[4,-15],[9,-17],[7,-5],[15,-12],[17,-8],[23,-9],[20,-2],[24,1],[12,9],[13,14],[2,12],[2,22],[-2,22],[-2,12],[-13,14],[-12,9],[-24,1],[-20,-2],[-23,-9],[-17,-8],[-15,-12],[-7,-5],[-9,-17],[-4,-15]];P.forEach(([px,py],i)=>i?x.lineTo(64+px*.95,33+py*.95):x.moveTo(64+px*.95,33+py*.95));x.fill()})}
 // 185 Main St S: The Cabin + Metropolis Mercantile, from Drew's photo
 function f185(){const W=13,H=7.4,w=1024,k=w/W,h=Math.round(k*H),c=[0,1].map(()=>{const e=document.createElement('canvas');e.width=w;e.height=h;return e.getContext('2d')});const [x,gl]=c;
