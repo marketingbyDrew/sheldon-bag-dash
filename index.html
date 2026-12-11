@@ -290,7 +290,7 @@ const clockTex=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#f6f1e2';x.beginPath();x
 const clockGlow=canvasTex(256,256,(x)=>{x.fillStyle='#000';x.fillRect(0,0,256,256);x.fillStyle='#fff4d0';x.beginPath();x.arc(128,128,110,0,7);x.fill()});
 function clockTower(side){
   const f=facade(4,{b:'#9c4a35',k:'brick',a:1},'',true);f.tower=true;const g=building(side,f),brick=M(0x8c4230),stone=M(0xd9d1bf),slate=M(0x3c4a4a,{roughness:.6});
-  const tx=-side*1.2,tz=1.4,TH=25;g.add(part(BOX,brick,3.6,TH,3.6,tx,TH/2,tz),part(BOX,stone,3.85,.4,3.85,tx,f.H+.2,tz),part(BOX,stone,3.9,.55,3.9,tx,TH-.2,tz),part(BOX,stone,3.3,2.2,3.3,tx,TH+1.1,tz),part(BOX,stone,3.7,.3,3.7,tx,TH+2.3,tz));
+  const tx=-side*1.28,tz=1.4,TH=25;g.add(part(BOX,brick,3.6,TH,3.6,tx,TH/2,tz),part(BOX,stone,3.85,.4,3.85,tx,f.H+.2,tz),part(BOX,stone,3.9,.55,3.9,tx,TH-.2,tz),part(BOX,stone,3.3,2.2,3.3,tx,TH+1.1,tz),part(BOX,stone,3.7,.3,3.7,tx,TH+2.3,tz));
   for(const [qx,qz] of [[-1,-1],[1,-1],[-1,1],[1,1]])g.add(part(BOX,stone,.36,TH,.36,tx+qx*1.72,TH/2,tz+qz*1.72));
   const roof=new THREE.Mesh(new THREE.ConeGeometry(2.9,5.2,4),slate);roof.position.set(tx,TH+5,tz);roof.rotation.y=Math.PI/4;g.add(roof);g.add(part(CYL,ink,.05,1.6,.05,tx,TH+8.3,tz));
   const fc=new THREE.Mesh(new THREE.CircleGeometry(1.3,40),new THREE.MeshStandardMaterial({map:clockTex,emissiveMap:clockGlow,emissive:0xffffff,emissiveIntensity:.6,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
