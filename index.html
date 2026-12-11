@@ -387,7 +387,7 @@ function spireChurch(side,col='#d9d4c7'){const g=new THREE.Group(),stone=M(col),
   g.add(part(BOX,M(0xd4af37,{metalness:.5}),.12,1.2,.12,tx,25.8,0),part(BOX,M(0xd4af37,{metalness:.5}),.12,.12,.7,tx,25.95,0));
   const wr=new THREE.Mesh(new THREE.TorusGeometry(.6,.15,8,20),hollyM);wr.position.set(tx-side*1.55,11.3,0);wr.rotation.y=Math.PI/2;g.add(wr);g.position.x=side*11.5;return g}
 const paverM=new THREE.MeshStandardMaterial({roughness:.9,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,map:canvasTex(256,64,(x,w,h)=>{x.fillStyle='#8e4a3a';x.fillRect(0,0,w,h);
-  for(let y=0;y<h;y+=8)for(let i=((y/8)%2)*8;i<w;i+=16){x.fillStyle=['#9a5242','#84402f','#a25a48'][(i+y)%3];x.fillRect(i+1,y+1,14,6)}x.fillStyle='#d9d4c8';x.fillRect(0,0,w,3);x.fillRect(0,h-3,w,3)})}),_pv=(paverM.map.wrapS=THREE.RepeatWrapping,paverM.map.repeat.set(4,1)),concM=M(0xb7b3aa,{roughness:.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+  for(let y=0;y<h;y+=8)for(let i=((y/8)%2)*8;i<w;i+=16){x.fillStyle=['#9a5242','#84402f','#a25a48'][(i+y)%3];x.fillRect(i+1,y+1,14,6)}x.fillStyle='#d9d4c8';x.fillRect(0,0,w,3);x.fillRect(0,h-3,w,3)})}),_pv=(paverM.map.wrapS=THREE.RepeatWrapping,paverM.map.repeat.set(4,1)),roadBoxM=M(0x55585f,{roughness:.85,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
 const curbM=M(0xb9bec6),lineW=M(0xf2f2f2,{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),lineY=M(0xf0c419,{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),geoCache={};
 function edge(s,len){const g=new THREE.Group(),k='e'+len;geoCache[k]=geoCache[k]||[new THREE.BoxGeometry(.25,.16,len),new THREE.CapsuleGeometry(.45,len-.6,4,10)];
   const c=new THREE.Mesh(geoCache[k][0],curbM);c.position.set(s*5.05,.08,0);const b=new THREE.Mesh(geoCache[k][1],snowMat);b.rotation.x=Math.PI/2;b.scale.set(1,1,.7);b.position.set(s*4.8,.02,0);g.add(c,b);return g}
@@ -416,8 +416,8 @@ function sideStreet(side,name,cross){const g=new THREE.Group(),X=v=>side*v,Y=.18
   g.add(post,sg);
   [[17.6,6.3,-1],[23.4,6.3,-1],[17.6,-6.3,1],[23.4,-6.3,1]].forEach(([hx,hz,fc],i)=>{const h=sideHouse(SH_COLS[(Math.abs(hx*7+hz*3)+name.length+i)%SH_COLS.length],fc);h.position.set(X(hx),0,hz);g.add(h)});
   g.userData.sideLamp=side;
-  if(!cross){g.add(signal(X(5.6),1,name));g.children[g.children.length-1].position.z=-3.1;g.add(part(BOX,paverM,10,.02,1.7,0,.014,-3.7));const cb=new THREE.Mesh(new THREE.PlaneGeometry(10,5.6),concM);cb.rotation.x=-Math.PI/2;cb.position.y=.008;g.add(cb)}
-  if(cross&&side<0){const box=new THREE.Mesh(new THREE.PlaneGeometry(10,5.6),concM);box.rotation.x=-Math.PI/2;box.position.y=.006;g.add(box);for(const z of [-3.7,3.7])g.add(part(BOX,paverM,10,.02,1.7,0,.014,z));
+  if(!cross){g.add(signal(X(5.6),1,name));g.children[g.children.length-1].position.z=-3.1;for(let i=0;i<12;i++)g.add(part(BOX,lineW,.42,.02,1.6,-4.4+i*.8,.014,-3.7));const cb=new THREE.Mesh(new THREE.PlaneGeometry(10,5.6),roadBoxM);cb.rotation.x=-Math.PI/2;cb.position.y=.008;g.add(cb)}
+  if(cross&&side<0){const box=new THREE.Mesh(new THREE.PlaneGeometry(10,5.6),roadBoxM);box.rotation.x=-Math.PI/2;box.position.y=.006;g.add(box);for(const z of [-3.7,3.7])for(let i=0;i<12;i++)g.add(part(BOX,lineW,.42,.02,1.6,-4.4+i*.8,.014,z));
     g.add(signal(-5.6,1,name),signal(5.6,1,name));const pz=g.children.length;g.children[pz-2].position.z=-3.1;g.children[pz-1].position.z=-3.1}
   return g}
 const shop=(floors,b,k,a,sign,awn,sf,o={})=>({t:'shop',f:facade(floors,{b,k,a,sf,...o},sign),awn});
